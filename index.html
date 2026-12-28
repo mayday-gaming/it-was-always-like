@@ -389,7 +389,72 @@ function door(p){
   const k=grp(v,.93,1.03,.04);box(k,.05,.2,.015,0,0,0,BR);const b=sph(k,.036,0,.03,.05,BR);cyl(k,.012,.012,.06,0,.03,.025,BR).rotation.x=PI/2;
   return {g,v,k,b};
 }
-function chair(p,x,z,ry){const g=grp(p,x,0,z,ry);for(const a of [-.18,.18])for(const b of [-.18,.18])cyl(g,.02,.016,.45,a,.225,b,mW,8);box(g,.44,.05,.44,0,.46,0,M(0x7b2f28,.9));for(const a of [-.19,.19])box(g,.035,.55,.035,a,.74,-.2,mW);box(g,.42,.09,.03,0,.97,-.2,mW);box(g,.36,.05,.02,0,.75,-.2,mW);return g}
+/* ---------- imbottiti ---------- */
+/* unisce i pezzi di un mobile per materiale: decine di mesh diventano poche */
+function fondi(g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),mp=new Map(),mm=new T.Matrix4();g.traverse(o=>{if(!o.isMesh)return;const k=o.material.uuid+o.castShadow;if(!mp.has(k))mp.set(k,{m:o.material,c:o.castShadow,l:[]});mp.get(k).l.push(o)});
+  const out=[];mp.forEach(({m,c,l})=>{let nv=0,ni=0;l.forEach(o=>{nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count});const P0=new Float32Array(nv*3),N0=new Float32Array(nv*3),U0=new Float32Array(nv*2),I0=new Uint32Array(ni);let v=0,q=0;
+    l.forEach(o=>{const G=o.geometry;mm.multiplyMatrices(inv,o.matrixWorld);G.applyMatrix4(mm);P0.set(G.attributes.position.array,v*3);N0.set(G.attributes.normal.array,v*3);U0.set(G.attributes.uv.array,v*2);const x=G.index.array;for(let i=0;i<x.length;i++)I0[q++]=x[i]+v;v+=G.attributes.position.count});
+    const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P0,3));G.setAttribute('normal',new T.BufferAttribute(N0,3));G.setAttribute('uv',new T.BufferAttribute(U0,2));G.setIndex(new T.BufferAttribute(I0,1));const e=new T.Mesh(G,m);e.castShadow=c;e.receiveShadow=true;out.push(e)});
+  while(g.children.length)g.remove(g.children[0]);out.forEach(e=>g.add(e));return g}
+/* scatola con spigoli tondi; f(x,y,z) deforma ogni punto */
+function morbida(w,h,d,q,f,n=[22,8,18]){const G=new T.BoxGeometry(w,h,d,...n),a=G.attributes.position,v=new T.Vector3(),c=new T.Vector3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);c.set(clamp(v.x,-w/2+q,w/2-q),clamp(v.y,-h/2+q,h/2-q),clamp(v.z,-d/2+q,d/2-q));v.sub(c);if(v.lengthSq()>0)v.normalize().multiplyScalar(q);v.add(c);if(f)f(v);a.setXYZ(i,v.x,v.y,v.z)}
+  /* normali fuse anche sugli spigoli */
+  G.computeVertexNormals();const m=new Map(),N=G.attributes.normal,k=i=>[a.getX(i),a.getY(i),a.getZ(i)].map(t=>Math.round(t*2e3)).join();for(let i=0;i<a.count;i++){const K=k(i),o=m.get(K)||new T.Vector3();o.x+=N.getX(i);o.y+=N.getY(i);o.z+=N.getZ(i);m.set(K,o)}for(let i=0;i<a.count;i++){const o=m.get(k(i)),l=o.length()||1;N.setXYZ(i,o.x/l,o.y/l,o.z/l)}return G}
+const cordone=(p,pts,q,m,ch=true)=>add(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a)),ch),pts.length*5,q,6,ch),m);
+const vellutoT=(base,luce,ombra)=>tex(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=rnd()*w,y=rnd()*h,R0=25+rnd()*95,c=rnd()<.45?luce:ombra;for(const dx of [-w,0,w])for(const dy of [-h,0,h]){const G=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,R0);G.addColorStop(0,c+'.2)');G.addColorStop(1,c+'0)');g.fillStyle=G;g.fillRect(x+dx-R0,y+dy-R0,2*R0,2*R0)}}for(let i=0;i<26000;i++){g.fillStyle=(rnd()<.5?luce:ombra)+rnd()*.16+')';g.fillRect(rnd()*w,rnd()*h,1,1+rnd()*2.5)}},true);
+const damascoT=()=>tex(512,512,(g,w,h)=>{g.fillStyle='#64201c';g.fillRect(0,0,w,h);const fi=(x,y,k)=>{g.save();g.translate(x,y);g.scale(k,k);g.fillStyle='#8f4a34';for(const s of [-1,1]){g.save();g.scale(s,1);g.beginPath();g.moveTo(0,-62);g.bezierCurveTo(34,-40,40,-4,12,18);g.bezierCurveTo(26,-8,18,-30,0,-40);g.fill();g.beginPath();g.moveTo(4,24);g.bezierCurveTo(40,20,50,50,24,66);g.bezierCurveTo(34,46,22,36,4,36);g.fill();g.restore()}g.beginPath();g.ellipse(0,-8,8,20,0,0,7);g.fill();g.beginPath();g.ellipse(0,52,6,15,0,0,7);g.fill();g.restore()};for(let y=0;y<5;y++)for(let x=0;x<5;x++)fi(x*128+(y%2)*64,y*128,.72);for(let y=0;y<h;y+=3){g.fillStyle='rgba(20,4,2,.16)';g.fillRect(0,y,w,1)}const G=g.createRadialGradient(256,256,20,256,256,230);G.addColorStop(0,'rgba(170,130,100,.34)');G.addColorStop(.6,'rgba(150,110,80,.12)');G.addColorStop(1,'rgba(20,6,4,.35)');g.fillStyle=G;g.fillRect(0,0,w,h);speck(g,w,h,7000,.12)});
+/* il cuscino della nonna: rose a punto croce e un augurio */
+const ricamoT=()=>tex(512,512,(g,w,h)=>{const n=64,k=w/n,px=(x,y,c)=>{g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x*k+.5,y*k+.8,k-.4,k-.4);g.strokeStyle=c;g.lineWidth=2.7;g.lineCap='round';g.beginPath();g.moveTo(x*k+1.4,y*k+1.4);g.lineTo(x*k+k-1.4,y*k+k-1.4);g.moveTo(x*k+k-1.4,y*k+1.4);g.lineTo(x*k+1.4,y*k+k-1.4);g.stroke()};
+  g.fillStyle='#a8853f';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){g.fillStyle='rgba(70,46,12,.16)';g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}
+  for(let i=6;i<58;i++){const c=(i>>1)%2?'#6b231d':'#33473a';px(i,6,c);px(i,57,c);px(6,i,c);px(57,i,c)}
+  const rosa=(cx,cy,R0)=>{for(let y=-R0;y<=R0;y++)for(let x=-R0;x<=R0;x++){const d=Math.hypot(x,y),a=Math.atan2(y,x);if(d>R0*(.86+.14*Math.sin(a*5)))continue;px(cx+x,cy+y,d<1.5?'#3d0f0d':Math.sin(d*1.9+a*2)>0?'#8f2f28':'#b9584a')}};
+  const fo=(cx,cy,a)=>{for(let t=0;t<8;t++)for(let u=-2;u<=2;u++)if(Math.abs(u)<=2.2*Math.sin((t+1)/9*3.14))px(Math.round(cx+Math.cos(a)*t-Math.sin(a)*u),Math.round(cy+Math.sin(a)*t+Math.cos(a)*u),u?'#3e5a41':'#26382a')};
+  fo(39,24,-.7);fo(24,24,-2.4);fo(41,30,.35);fo(22,30,2.75);fo(32,18,-1.57);rosa(32,26,7);rosa(20,35,4);rosa(44,35,4);
+  g.fillStyle='#3a1a12';g.textAlign='center';g.font="italic 45px 'Homemade Apple',cursive";g.fillText('buon riposo',256,400);
+  const G=g.createRadialGradient(256,256,90,256,256,370);G.addColorStop(0,'rgba(50,28,8,0)');G.addColorStop(1,'rgba(50,28,8,.6)');g.fillStyle=G;g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const x=rnd()*w,y=rnd()*h,Q=g.createRadialGradient(x,y,10,x,y,60);Q.addColorStop(0,'rgba(60,34,10,.3)');Q.addColorStop(1,'rgba(60,34,10,0)');g.fillStyle=Q;g.fillRect(x-60,y-60,120,120)}});
+function cuscino(p){const g=grp(p),mk=s=>{const G=new T.PlaneGeometry(.42,.42,30,30),a=G.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i)/.21,y=a.getY(i)/.21,e=Math.pow(Math.max(0,(1-x*x)*(1-y*y)),.42);let z=.082*e;z-=.03*ga(x,0,.2)*ss(-.35,.8,y)*e;z+=.004*Math.sin(x*9+y*4)*ga(Math.max(Math.abs(x),Math.abs(y)),.8,.2);const k=1-.09*(1-Math.pow(Math.abs(x*y),1.4))*Math.pow(Math.max(Math.abs(x),Math.abs(y)),6);a.setXYZ(i,x*.21*k,y*.21*k-.018*ga(x,0,.25)*ss(.6,1,y),z*s)}G.computeVertexNormals();return G};
+  add(g,mk(1),L('ricamo',()=>new T.MeshStandardMaterial({map:ricamoT(),roughness:.95,side:2})));add(g,mk(-1),M(0x7f6430,1,{side:2}));
+  const cm=M(0x5e2019,.9),b=[];for(let i=0;i<40;i++){const t=i/40*4,k=t%1*2-1,q=[[k,1],[1,-k],[-k,-1],[-1,k]][t|0],m=1-.09*(1-Math.pow(Math.abs(q[0]*q[1]),1.4));b.push([q[0]*.21*m,q[1]*.21*m-(q[1]===1?.018*ga(k,0,.25):0),0])}cordone(g,b,.0062,cm);
+  for(const x of [-1,1])for(const y of [-1,1]){const n=grp(g,x*.214,y*.214,0);sph(n,.012,0,0,0,cm);const f=cyl(n,.0065,.015,.055,0,-.036,0,cm,9);f.castShadow=false}return g}
+function divano(p){
+  const v=L('vel',()=>new T.MeshStandardMaterial({map:vellutoT('#2b4146','rgba(120,150,146,','rgba(8,16,20,'),roughness:.93})),d=L('velS',()=>new T.MeshStandardMaterial({map:vellutoT('#22363b','rgba(100,130,126,','rgba(6,12,16,'),roughness:.96})),co=M(0x1c2b2f,.8),W2=.86;
+  /* fascia di noce intagliata e piedi torniti */
+  box(p,1.86,.075,.05,0,.165,.4,mW);box(p,1.86,.075,.04,0,.165,-.38,mW);for(const x of [-.93,.93])box(p,.05,.075,.78,x,.165,0,mW);box(p,1.78,.012,.01,0,.19,.428,BR,false);
+  for(let i=-4;i<5;i++){const c=sph(p,.013,i*.19,.16,.426,mD);c.scale.set(1.9,.8,.5)}
+  for(const x of [-.88,.88])for(const z of [-.34,.37])add(p,new T.LatheGeometry([[.012,0],[.024,.006],[.026,.022],[.016,.04],[.03,.075],[.036,.1],[.026,.12],[.034,.135]].map(a=>new T.Vector2(...a)),16),mW,x,0,z);
+  add(p,morbida(1.72,.16,.78,.02,0,[4,2,4]),d,0,.265,.0);
+  /* schienale capitonné */
+  const B=morbida(1.82,.66,.2,.075,q=>{const u=(q.x+.91)/1.82;if(q.y>0)q.y+=(.07*Math.sin(u*PI)+.018*Math.cos(u*PI*4))*ss(0,.3,q.y);if(q.z>.02){const X=q.x/.2,Y=(q.y+.05)/.17;let dm=9;for(let j=-2;j<4;j++)for(let i=-5;i<6;i++)dm=Math.min(dm,Math.hypot((X-i-(j&1)*.5)*1.05,Y-j));const pl=Math.min(Math.abs(((X+Y*.5)%1+1.5)%1-.5),Math.abs(((X-Y*.5)%1+1.5)%1-.5));q.z+=.04*Math.min(1,dm*1.5)-.034-.013*(1-ss(0,.13,pl))}q.z-=(q.y)*.16},[90,38,4]);
+  add(p,B,v,0,.66,-.29);
+  for(let j=-1;j<3;j++)for(let i=-5;i<6;i++){const x=(i+(j&1)*.5)*.2,y=j*.17-.05;if(Math.abs(x)>.82||y>.3||y<-.12)continue;const b=sph(p,.0125,x,.66+y,-.29+.1-.026-y*.16,co);b.scale.z=.6}
+  /* cornice di legno in cima */
+  {const c=[];for(let i=0;i<=24;i++){const u=i/24;c.push([-.9+1.8*u,1.0+.07*Math.sin(u*PI)+.018*Math.cos(u*PI*4),-.345])}cordone(p,c,.02,mW,false);const f=grp(p,0,1.088,-.33);sph(f,.036,0,0,0,mW).scale.set(1.2,.9,.6);for(const s of [-1,1])for(let i=0;i<3;i++){const l=sph(f,.026-i*.005,s*(.045+i*.034),-.006-i*.004,0,mW);l.scale.set(1.3,.7,.6)}}
+  /* braccioli arrotolati con la rosetta di pieghe */
+  for(const s of [-1,1]){add(p,morbida(.17,.4,.8,.05,0,[6,10,16]),v,s*.9,.4,.0);const r0=cyl(p,.108,.108,.79,s*.915,.625,.0,v,30);r0.rotation.x=PI/2;
+    const fr=add(p,new T.CircleGeometry(.108,36,0,2*PI),d,s*.915,.625,.396);fr.castShadow=false;const G=new T.CylinderGeometry(.108,.03,.022,40,3),a=G.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),k=1+.07*Math.sin(Math.atan2(z,x)*20);a.setX(i,x*k);a.setZ(i,z*k)}G.computeVertexNormals();const ro=add(p,G,d,s*.915,.625,.402);ro.rotation.x=-PI/2;sph(p,.02,s*.915,.625,.416,co).scale.z=.6;
+    const c=[];for(let i=0;i<20;i++){const t=i/20*2*PI;c.push([s*.915+Math.cos(t)*.109,.625+Math.sin(t)*.109,.397])}cordone(p,c,.006,co);const fa=add(p,morbida(.15,.36,.03,.012,0,[4,6,2]),d,s*.9,.37,.4);fa.castShadow=false}
+  /* due sedute; in una qualcuno si siede sempre */
+  for(const s of [-1,1]){const w=.8,G=morbida(w,.17,.66,.055,q=>{const e=(1-(q.x/.4)**2)*(1-(q.z/.33)**2);if(q.y>0){q.y+=.03*Math.max(0,e);if(s>0){q.y-=.052*ga(q.x,-.02,.17)*ga(q.z,.02,.17);q.y+=.0045*Math.sin(Math.atan2(q.z,q.x)*11)*ga(Math.hypot(q.x,q.z),.19,.06)}}if(q.z>.2)q.z+=.018*(1-(q.x/.4)**2)},[40,8,34]);const m=add(p,G,v,s*.403,.395,.085);m.rotation.x=.03;
+    for(const y of [.075,-.075]){const c=[],a=w/2-.018,b=.33-.018;for(const [x,z] of [[-a,-b],[0,-b],[a,-b],[a+.012,0],[a,b],[a*.5,b+.016],[0,b+.02],[-a*.5,b+.016],[-a,b],[-a-.012,0]])c.push([s*.403+x,.395+y,.085+z]);cordone(p,c,.0065,co)}}
+  /* centrino all'uncinetto sulla spalliera */
+  const cm=L('centrinoM',()=>new T.MeshStandardMaterial({map:centrinoT(),transparent:true,alphaTest:.35,roughness:1,side:2}));{const G=new T.PlaneGeometry(.46,.46,18,18),a=G.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i);if(y>.1){const t=(y-.1)/.05;a.setXYZ(i,x,.1+.028*Math.sin(Math.min(t,3)*.9)-(t>1.75?(t-1.75)*.04:0),-Math.min(t,3)*.05)}else a.setZ(i,.004*Math.sin(x*40))}G.computeVertexNormals();const c=add(p,G,cm,.36,.985,-.222);c.rotation.x=-.12}
+  const cu=cuscino(p);cu.position.set(-.56,.665,-.045);cu.rotation.set(-.32,.2,.1);fondi(p)}
+const centrinoT=()=>tex(512,512,(g)=>{g.clearRect(0,0,512,512);g.strokeStyle='#d6ccb2';g.fillStyle='#d6ccb2';g.lineCap='round';const c=256;g.beginPath();g.arc(c,c,34,0,7);g.fill();for(const [q,l] of [[52,7],[92,8],[150,9],[206,9]]){g.lineWidth=l;g.beginPath();g.arc(c,c,q,0,7);g.stroke()}g.lineWidth=5;for(let i=0;i<24;i++){const a=i/24*2*PI;for(const [q0,q1] of [[34,92],[150,206]]){g.beginPath();g.moveTo(c+Math.cos(a)*q0,c+Math.sin(a)*q0);g.lineTo(c+Math.cos(a+.13)*q1,c+Math.sin(a+.13)*q1);g.moveTo(c+Math.cos(a)*q0,c+Math.sin(a)*q0);g.lineTo(c+Math.cos(a-.13)*q1,c+Math.sin(a-.13)*q1);g.stroke()}}
+  for(let i=0;i<12;i++){const a=i/12*2*PI;g.save();g.translate(c+Math.cos(a)*121,c+Math.sin(a)*121);g.rotate(a);g.beginPath();g.ellipse(0,0,27,13,0,0,7);g.fill();g.restore()}for(let i=0;i<30;i++){const a=i/30*2*PI;g.lineWidth=7;g.beginPath();g.arc(c+Math.cos(a)*218,c+Math.sin(a)*218,20,0,7);g.stroke()}});
+/* sedia da pranzo: gambe tornite, schienale curvo, seduta con le borchie */
+function chair(p,x,z,ry){const g=grp(p,x,0,z,ry),V=a=>new T.LatheGeometry(a.map(q=>new T.Vector2(...q)),14);
+  for(const s of [-1,1]){add(g,V([[.011,0],[.015,.012],[.012,.03],[.015,.12],[.019,.25],[.022,.3],[.015,.312],[.024,.326],[.015,.34],[.023,.352],[.023,.42]]),mW,s*.185,0,.18);
+    /* gamba posteriore e montante in un pezzo solo, piegato */
+    cordone(g,[[s*.17,.0,-.225],[s*.178,.2,-.195],[s*.182,.44,-.187],[s*.18,.62,-.2],[s*.172,.82,-.235],[s*.166,.985,-.275]],.0165,mW,false);sph(g,.017,s*.166,.988,-.276,mW)}
+  box(g,.39,.055,.022,0,.415,.186,mW);box(g,.36,.05,.02,0,.415,-.19,mW);for(const s of [-1,1]){box(g,.02,.055,.36,s*.19,.415,0,mW);const t=cyl(g,.009,.009,.38,s*.18,.17,-.01,mW,8);t.rotation.x=PI/2}const t=cyl(g,.009,.009,.36,0,.17,-.01,mW,8);t.rotation.z=PI/2;
+  add(g,morbida(.43,.07,.42,.03,q=>{const e=Math.max(0,(1-(q.x/.215)**2)*(1-(q.z/.21)**2));if(q.y>0)q.y+=.022*e-.014*ga(q.x,0,.09)*ga(q.z,-.02,.09);if(q.z<-.1)q.x*=.93},[22,5,22]),L('damasco',()=>new T.MeshStandardMaterial({map:damascoT(),roughness:.88})),0,.462,0);
+  for(let i=0;i<13;i++){const c=sph(g,.0052,-.186+i*.031,.446,.212,BR);c.castShadow=false}for(const s of [-1,1])for(let i=0;i<11;i++){const c=sph(g,.0052,s*(.213-(i<3?.009:0)),.446,-.16+i*.033,BR);c.castShadow=false}
+  /* traverse curve, stecche e cimasa intagliata */
+  const arc=(y,z0,w,q,b)=>{const c=[];for(let i=0;i<=10;i++){const u=i/10*2-1;c.push([u*w,y+(b||0)*(1-u*u),z0-.028*(1-u*u)])}return cordone(g,c,q,mW,false)};
+  arc(.6,-.198,.178,.0115);arc(.965,-.27,.17,.021,.034);arc(.925,-.258,.17,.011,.026);
+  for(let i=-2;i<3;i++){const u=i/2.6,zb=-.198-.028*(1-u*u),zt=-.258-.028*(1-u*u),m=[u*.17,.77,(zb+zt)/2+.006];cordone(g,[[u*.165,.6,zb],m,[u*.165,.93+.024*(1-u*u),zt]],i?.0068:.011,mW,false);if(!i){const o=sph(g,.03,0,.775,m[2],mD);o.scale.set(1,1.55,.42)}}
+  const f=grp(g,0,1.006,-.3);sph(f,.021,0,0,0,mW).scale.z=.6;for(const s of [-1,1]){sph(f,.015,s*.03,-.004,.002,mW).scale.set(1.5,.75,.6);sph(f,.011,s*.055,-.01,.004,mW).scale.set(1.5,.7,.6)}
+  return fondi(g)}
 function figure(p,x,z,ry=0,s=1){
   const g=grp(p,x,0,z,ry),k=M(0x111013,.95);
   add(g,new T.LatheGeometry([[.27,.05],[.24,.5],[.2,1],[.25,1.4],[.22,1.58],[.07,1.68],[.06,1.78]].map(a=>new T.Vector2(...a)),20),new T.MeshStandardMaterial({color:C(0x111013),roughness:.95,side:2}));
@@ -545,9 +610,7 @@ function build(n){
   r.books=[];const bc=[0x7a2f28,0x2f4a55,0xb08a4a,0x3f5a41,0x5b3a55,0xc7b995,0x36302c];
   for(let s=0;s<4;s++){let x=-.63,i=0;while(x<.57){const bw=.04+((i*7+s*3)%5)*.009,bh=.27+((i*5+s)%4)*.03;if((i+s*4)%9!==7)r.books.push(box(sf,bw,bh,.22,x+bw/2,.08+s*.49+bh/2,.03,M(bc[(i*3+s)%7],.85)));x+=bw+.004;i++}}
   /* divano e ritratto */
-  const so=r.sofa=grp(Rw,.15,0,.47),sc=M(0x39545c,.95);box(so,1.9,.26,.85,0,.27,0,sc);box(so,1.9,.62,.22,0,.6,-.32,sc);for(const x of [-.93,.93]){box(so,.2,.55,.85,x,.38,0,sc);cyl(so,.1,.1,.85,x,.65,0,sc).rotation.x=PI/2}
-  for(const x of [-.41,.41]){box(so,.79,.13,.6,x,.46,.1,M(0x44626a,.95))}for(const x of [-.8,.8])for(const z of [-.34,.34])cyl(so,.03,.02,.14,x,.07,z,mW,8);
-  const cu=box(so,.38,.38,.12,-.58,.7,-.1,M(0xc08a3e,1));cu.rotation.set(-.3,.15,.1);
+  divano(r.sofa=grp(Rw,.15,0,.47));
   const po=r.por=grp(Rw,.15,1.83,.03);box(po,.8,1.04,.03,0,0,-.012,M(0x3a2412,.6));for(const [w,h,x,y] of [[.88,.07,0,.52],[.88,.07,0,-.52],[.07,1.1,-.405,0],[.07,1.1,.405,0]]){box(po,w,h,.05,x,y,.005,BR);box(po,w>.5?w-.1:.02,w>.5?.02:h-.1,.02,x*.93,y*.95,.03,M(0x7d5a26,.4,{metalness:.5}),false)}r.pic=pl(po,.72,.96,0,0,.025,MT(L('por',()=>portrait()),.55));
   r.pup=[];
   /* armadio */
