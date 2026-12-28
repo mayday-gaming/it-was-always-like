@@ -15,9 +15,12 @@ There are 49 anomalies to find. Nothing chases you.
 | | Phone | Computer |
 |---|---|---|
 | Walk | Left thumb | WASD or arrow keys |
+| Walk faster | | Shift |
 | Look | Right thumb | Mouse |
-| Open doors | On-screen button | E |
-| Pause | Menu button | P or Esc |
+| Open doors | On-screen button | E, Space, Enter or click |
+| Answer questions | Tap | 1, 2, 3 |
+| Pause | Menu button | Esc or P |
+| Full screen | From the menu, where supported | F |
 
 Headphones recommended.
 
@@ -29,4 +32,4 @@ Everything is in `index.html`, with no build step. Serve the folder with any sta
 python3 -m http.server 8000
 ```
 
-Three.js r128 (cdnjs) and the fonts (Google Fonts) load from the network. Discovered anomalies are saved in the browser's `localStorage`.
+Music and sound effects are synthesised at runtime with the Web Audio API, so there are no audio files. Three.js r128 (cdnjs) and the fonts (Google Fonts) load from the network. Discovered anomalies are saved in the browser's `localStorage`.
