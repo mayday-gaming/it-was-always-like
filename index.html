@@ -47,8 +47,17 @@ h2{font-size:33px;margin-bottom:14px}
 #menu .row{flex-direction:column}
 label{display:block;margin:10px 0}
 input{width:100%;height:44px;accent-color:var(--brass);display:block}
-#list{margin:0 0 20px;padding:0;list-style:none}
-#list li{padding:9px 0;border-bottom:1px solid #f1e8d322}
+#reg header{position:sticky;top:-28px;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;background:#0a0908;padding:14px 0 10px;margin-top:-14px}
+#reg h2{margin:0}#cnt{font-size:19px;margin-top:10px}
+#bar{height:3px;background:#ddd2ba26;margin:10px 0 0}#bar i{display:block;height:100%;background:var(--brass)}
+#miss{margin:12px 0 0}
+#list section{break-inside:avoid;padding-top:30px}
+#list h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 4px;font:21px/1.7 var(--hand);color:var(--brass)}
+#list h3 span{font:15px 'Special Elite',monospace;color:var(--dim);white-space:nowrap}
+#list ul{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:12px;min-height:40px;padding:9px 0 6px;border-bottom:1px solid #ddd2ba1f;line-height:1.35}
+#list li b{margin-left:auto;font-weight:400;font-size:13px;line-height:1;padding:5px 7px 3px;border:1px solid var(--brass);color:var(--brass)}
+#list li i{height:15px;background:#26211b;transform:rotate(-.25deg)}
 #end p{margin-bottom:12px}
 button:hover{border-color:var(--ink);background:#1d1914}button.go:hover{background:#cfbd94}
 #how{display:grid;gap:7px}
@@ -57,7 +66,7 @@ kbd{display:inline-block;min-width:28px;padding:4px 7px 0;margin-right:4px;borde
 .mouse.gioca.lock #dot{display:block}.mouse #act::before{content:'E';display:inline-block;border:1px solid #1d140788;padding:3px 8px 0;margin-right:10px;line-height:1.3}
 .mouse #ask button::before{content:attr(data-k);opacity:.6;margin-right:12px}
 .lock{cursor:none}
-#reg{background:#0a0908}#list li{break-inside:avoid}
+#reg{background:#0a0908}
 /* computer e tablet */
 @media (min-width:800px) and (min-height:520px){
  body{font-size:17px}
@@ -68,7 +77,7 @@ kbd{display:inline-block;min-width:28px;padding:4px 7px 0;margin-right:4px;borde
  #rules{gap:9px;margin-bottom:28px}
  .scr>div{width:min(100%,860px)}
  #menu .due{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
- #list{columns:2;column-gap:56px}#list li{break-inside:avoid}
+ #reg>div{width:min(100%,1080px);margin-block:0 auto}#reg header{top:-48px}#list{columns:2;column-gap:72px}
  #end>div{width:min(100%,560px)}
  #msg{top:13%;font-size:23px}#msg.v{font-size:clamp(26px,2.3vw,36px)}
  #voice,#ask p{font-size:clamp(32px,3vw,46px)}#ask p{max-width:min(80vw,900px);margin-bottom:26px}
@@ -82,7 +91,7 @@ kbd{display:inline-block;min-width:28px;padding:4px 7px 0;margin-right:4px;borde
  #home>div{margin:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}#home h1{grid-column:1/-1;font-size:40px;margin-bottom:8px}#home h1 br{display:none}#home .lato{padding-top:12px}
  #rules{margin:8px 0;gap:3px;font-size:15px}
  #menu .due{display:grid;grid-template-columns:1fr 1fr;gap:36px}#menu label{margin:2px 0}#menu .row{gap:7px}#menu button{min-height:44px;padding-block:8px 5px}
- h2{font-size:28px;margin-bottom:12px}#list{columns:2;column-gap:32px}
+ h2{font-size:28px;margin-bottom:12px}#reg header{top:-16px}#list{columns:2;column-gap:32px}
  #msg{top:9%}#act{bottom:20px}#ask p{font-size:22px;margin-bottom:4px}#voice{top:36%}
 }
 @media (max-width:360px){.scr{padding-inline:18px}h1{font-size:32px}button{padding-inline:16px}}
@@ -127,10 +136,11 @@ kbd{display:inline-block;min-width:28px;padding:4px 7px 0;margin-right:4px;borde
 </div></section>
 
 <section id="reg" class="scr" hidden><div>
-<h2>Registro</h2>
+<header><h2>Registro</h2><button id="regX" class="go">Chiudi</button></header>
 <p id="cnt"></p>
-<ul id="list"></ul>
-<button id="regX" class="go">Chiudi</button>
+<div id="bar" aria-hidden="true"><i></i></div>
+<p id="miss" class="dim"></p>
+<div id="list"></div>
 </div></section>
 
 <section id="end" class="scr" hidden><div>
@@ -530,6 +540,7 @@ let qBag=[],doubt=0,mus=25;
 function chiedi(n,cb){if(!qBag.length)qBag=Q.slice().sort(()=>rnd()-.5);const q=n===7?QF:qBag.pop();write($('askQ'),q[0]);S.whisper(q[0]);[0,1,2].forEach(i=>{const b=$('a'+i);b.textContent=q[1][i];b.dataset.k=i+1;b.onclick=()=>{$('ask').hidden=true;blocca();const l=q[2]<0?'Nessuno ti ha visto entrare.':(i===q[2]?RS:RN)[rnd()*3|0];speak(l);cb()}});if(document.exitPointerLock)document.exitPointerLock();$('ask').hidden=false}
 
 /* ---------- stato di gioco ---------- */
+let miss=0;try{miss=+localStorage.getItem('interno8.miss')||0}catch(e){}
 let st='title',N=0,anom=-1,bag=[],lastA=[],plain=0,errs=0,time=0,runNew=0;
 const P={x:0,z:3.75,yaw:0,pitch:0},key={};
 let sens=1,bob=0,stepD=0,leave=null,fadeV=1,fadeT=0,near=null,msgT=0,tickT=0,tickH=0,ct=0;
@@ -560,7 +571,7 @@ function resolve(dir){
   const had=anom>=0,ok=had===(dir<0);
   let m='';
   if(ok){if(had&&!found.includes(anom)){found.push(anom);runNew++;save()}N++;m=N===8?'Interno 8. È mattina.':''}
-  else{errs++;N=0;m=had?'Qualcosa era cambiato. Interno 0.':'Era tutto uguale. Interno 0.';S.bad()}
+  else{errs++;N=0;if(had){miss++;try{localStorage.setItem('interno8.miss',miss)}catch(e){}}m=had?'Qualcosa era cambiato. Interno 0.':'Era tutto uguale. Interno 0.';S.bad()}
   enter(pick());st='play';fadeT=0;if(m)say(m,4);
 }
 function win(){st='end';gioca(0);S.win();if(document.exitPointerLock)document.exitPointerLock();const s=Math.round(time),mi=s/60|0;
@@ -571,7 +582,15 @@ function win(){st='end';gioca(0);S.win();if(document.exitPointerLock)document.ex
 function newGame(){initAudio();N=0;errs=0;time=0;runNew=0;plain=0;bag=[];rooms=0;heard=new Set();hush();$('ask').hidden=true;leave=null;fadeV=1;fadeT=0;enter(-1);for(const i of ['home','menu','end','reg'])$(i).hidden=true;$('menuB').hidden=false;st='play';gioca(1);if(document.activeElement)document.activeElement.blur();say(won?'Bentornato. Qui è tutto al suo posto. Guarda bene.':'Interno 0. Qui è tutto al suo posto. Guarda bene.',6)}
 function pause(){if(st!=='play')return;st='pause';gioca(0);$('menu').hidden=false;$('menuB').hidden=true;$('act').hidden=true;drop();$('res').focus();Mus.step(0,N,0,false);if(document.exitPointerLock)document.exitPointerLock()}
 function resume(){st='play';gioca(1);if(mouse)blocca();$('menu').hidden=true;$('menuB').hidden=false}
-function registro(){$('cnt').textContent=`Anomalie riconosciute: ${found.length} su ${TOT}`;$('list').innerHTML=found.map(i=>A[i]?`<li>${A[i][0]}</li>`:'').join('')||'<li>Ancora niente. Compaiono qui quando le riconosci e torni indietro.</li>';$('reg').hidden=false;$('regX').focus()}
+const CAT=[['Il ritratto',[2,3,4,5,44]],['Le porte',[11,12,25,26,34,47,48]],['La finestra',[14,15,16,17]],['Ore, date e scritte',[0,1,6,39,7,38,28,40,49]],['Mobili e oggetti',[8,9,37,45,10,32,19,20,23,24,27]],['La stanza',[13,21,29,35,41,43]],['Qualcuno',[31,33,36,42,46,18,22]]];
+function registro(){
+  const n=found.length,nuove=new Set(runNew?found.slice(-runNew):[]);
+  $('cnt').textContent=n===TOT?'Le hai riconosciute tutte.':`${n} riconosciute su ${TOT}`;$('bar').firstChild.style.width=n/TOT*100+'%';
+  $('miss').textContent=miss?(miss===1?'Una volta c’era qualcosa e sei andato avanti lo stesso.':`${miss} volte c’era qualcosa e sei andato avanti lo stesso.`):(n?'':'Compaiono qui quando le riconosci e torni indietro.');
+  /* quelle da vedere restano cancellate: si intuisce solo quanto è lunga la frase */
+  $('list').innerHTML=CAT.map(([t,ids])=>{const si=ids.filter(i=>found.includes(i)),no=ids.filter(i=>!found.includes(i));
+    return `<section><h3>${t}<span>${si.length} di ${ids.length}</span></h3><ul>${si.map(i=>`<li>${A[i][0]}${nuove.has(i)?'<b>Nuova</b>':''}</li>`).join('')}${no.map(i=>`<li><i role="img" aria-label="Non ancora vista" style="width:${Math.min(88,26+A[i][0].length*1.25)}%"></i></li>`).join('')}</ul></section>`}).join('');
+  $('reg').hidden=false;$('reg').scrollTop=0;$('regX').focus({preventScroll:true})}
 
 /* ---------- comandi ---------- */
 let joy=null,look=null;const jv={x:0,y:0},cv=$('c');
