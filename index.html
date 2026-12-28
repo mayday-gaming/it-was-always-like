@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>It Was Always Like This</title>
-<meta name="claude:search" content="Gioco horror in prima persona in 3D: la stessa stanza di un vecchio condominio si ripete, e a volte qualcosa è diverso. Se noti un'anomalia torni indietro, altrimenti vai avanti, fino all'interno 8, mentre una voce osserva come guardi, ti interroga e nega quello che ricordi. Tensione psicologica più che spaventi improvvisi. Carta da parati verde macchiata, luce malata, scritte a mano tremolanti. Si gioca con il telefono o con tastiera e mouse. Genere: caccia alle anomalie, stile Exit 8, stanza infinita, spazio liminale.">
+<meta name="claude:search" content="Gioco horror in prima persona in 3D: la stessa stanza di un vecchio condominio si ripete, e a volte qualcosa è diverso. Se noti un'anomalia torni indietro, altrimenti vai avanti, fino all'interno 8, mentre una voce osserva come guardi, ti interroga e nega quello che ricordi. Tensione psicologica più che spaventi improvvisi. Carta da parati verde macchiata, luce malata, scritte a mano tremolanti. Si gioca con il telefono, in verticale o orizzontale, o al computer con tastiera e mouse. Genere: caccia alle anomalie, stile Exit 8, stanza infinita, spazio liminale.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Oranienbaum&family=Special+Elite&display=swap">
 <style>
@@ -50,6 +50,42 @@ input{width:100%;height:44px;accent-color:var(--brass);display:block}
 #list{margin:0 0 20px;padding:0;list-style:none}
 #list li{padding:9px 0;border-bottom:1px solid #f1e8d322}
 #end p{margin-bottom:12px}
+button:hover{border-color:var(--ink);background:#1d1914}button.go:hover{background:#cfbd94}
+#how{display:grid;gap:7px}
+kbd{display:inline-block;min-width:28px;padding:4px 7px 0;margin-right:4px;border:1px solid #ddd2ba66;border-radius:2px;font:inherit;font-size:14px;text-align:center;color:var(--ink)}
+#dot{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#ddd2ba99;pointer-events:none;display:none}
+.mouse.gioca.lock #dot{display:block}.mouse #act::before{content:'E';display:inline-block;border:1px solid #1d140788;padding:3px 8px 0;margin-right:10px;line-height:1.3}
+.mouse #ask button::before{content:attr(data-k);opacity:.6;margin-right:12px}
+.lock{cursor:none}
+#reg{background:#0a0908}#list li{break-inside:avoid}
+/* computer e tablet */
+@media (min-width:800px) and (min-height:520px){
+ body{font-size:17px}
+ .scr{padding:48px clamp(48px,7vw,130px)}
+ #home{background:linear-gradient(90deg,#0a0908 4%,#0a0908e0 30%,#0a090800 72%)}
+ #home>div{width:min(48%,560px);margin:auto auto auto 0}
+ h1{font-size:clamp(50px,5.6vw,92px);margin-bottom:26px}h2{font-size:46px;margin-bottom:26px}
+ #rules{gap:9px;margin-bottom:28px}
+ .scr>div{width:min(100%,860px)}
+ #menu .due{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+ #list{columns:2;column-gap:56px}#list li{break-inside:avoid}
+ #end>div{width:min(100%,560px)}
+ #msg{top:13%;font-size:23px}#msg.v{font-size:clamp(26px,2.3vw,36px)}
+ #voice,#ask p{font-size:clamp(32px,3vw,46px)}#ask p{max-width:min(80vw,900px);margin-bottom:26px}
+ #act{bottom:9%}
+}
+@media (min-width:800px) and (min-height:520px),(max-height:519px) and (min-width:560px){#ask{grid-template-columns:repeat(3,minmax(0,260px))}#ask p{grid-column:1/-1}#ask button{width:100%}}
+/* telefono in orizzontale e finestre basse */
+@media (max-height:519px) and (min-width:560px){
+ .scr{padding:16px max(28px,env(safe-area-inset-left,0px))}.scr>div{width:min(100%,820px)}
+ #home{background:#0a0908c4}
+ #home>div{margin:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}#home h1{grid-column:1/-1;font-size:40px;margin-bottom:8px}#home h1 br{display:none}#home .lato{padding-top:12px}
+ #rules{margin:8px 0;gap:3px;font-size:15px}
+ #menu .due{display:grid;grid-template-columns:1fr 1fr;gap:36px}#menu label{margin:2px 0}#menu .row{gap:7px}#menu button{min-height:44px;padding-block:8px 5px}
+ h2{font-size:28px;margin-bottom:12px}#list{columns:2;column-gap:32px}
+ #msg{top:9%}#act{bottom:20px}#ask p{font-size:22px;margin-bottom:4px}#voice{top:36%}
+}
+@media (max-width:360px){.scr{padding-inline:18px}h1{font-size:32px}button{padding-inline:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -58,6 +94,7 @@ input{width:100%;height:44px;accent-color:var(--brass);display:block}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="graffio" x="-5%" y="-10%" width="110%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".045 .09" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
 <div id="grain"></div>
 <div id="vig"></div>
+<div id="dot"></div>
 <div id="msg" role="status"></div>
 <div id="stick" hidden><i></i></div>
 <button id="act" class="go" hidden>Apri la porta</button>
@@ -67,7 +104,7 @@ input{width:100%;height:44px;accent-color:var(--brass);display:block}
 <div id="ask" hidden><p id="askQ"></p><button id="a0"></button><button id="a1"></button><button id="a2"></button></div>
 
 <section id="home" class="scr"><div>
-<h1 lang="en">It was always<br>like this</h1>
+<h1 lang="en">It was always <br>like this</h1>
 <ul id="rules">
 <li>Una stanza che si ripete. Imparala.</li>
 <li>Qualcosa è cambiato? Torna da dove sei entrato.</li>
@@ -75,17 +112,18 @@ input{width:100%;height:44px;accent-color:var(--brass);display:block}
 <li>Otto volte giuste, di fila. Oppure da capo.</li>
 <li>Lei ti parla. A volte mente. A volte no.</li>
 </ul>
-<div class="row"><button id="start" class="go" disabled>Carico la stanza…</button><button id="regB">Registro</button></div>
-<p class="dim" id="how"></p>
-<p class="dim">Contiene temi disturbanti: manipolazione, sentirsi osservati, dubitare della propria memoria.</p>
+<div class="lato"><div class="row"><button id="start" class="go" disabled>Carico la stanza…</button><button id="regB">Registro</button></div>
+<div class="dim" id="how"></div>
+<p class="dim">Contiene temi disturbanti: manipolazione, sentirsi osservati, dubitare della propria memoria.</p></div>
 </div></section>
 
 <section id="menu" class="scr" hidden><div>
 <h2>Pausa</h2>
+<div class="due"><div>
 <label for="sens">Sensibilità dello sguardo<input id="sens" type="range" min="4" max="20" value="10"></label>
 <label for="vm">Musica<input id="vm" type="range" min="0" max="100" value="80"></label>
 <label for="vf">Effetti e voce<input id="vf" type="range" min="0" max="100" value="90"></label>
-<div class="row"><button id="res" class="go">Riprendi</button><button id="snd">Audio: acceso</button><button id="reg2">Registro delle anomalie</button><button id="rest">Ricomincia da zero</button></div>
+</div><div class="row"><button id="res" class="go">Riprendi</button><button id="snd">Audio: acceso</button><button id="reg2">Registro delle anomalie</button><button id="full" hidden>Schermo intero</button><button id="rest">Ricomincia da zero</button></div></div>
 </div></section>
 
 <section id="reg" class="scr" hidden><div>
@@ -109,7 +147,13 @@ const $=i=>document.getElementById(i), T=window.THREE, PI=Math.PI, rnd=Math.rand
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const coarse=matchMedia('(pointer:coarse)').matches;
-$('how').textContent=coarse?'Pollice sinistro per camminare, destro per guardarti intorno. Usa le cuffie e togli la modalità silenziosa.':'WASD o frecce per camminare, mouse per guardare, E per aprire le porte. Usa le cuffie e togli la modalità silenziosa.';
+/* tocco o mouse: si adatta all'ultimo che usi */
+let mouse=null;
+const modo=m=>{if(m===mouse)return;mouse=m;document.body.classList.toggle('mouse',m);$('menuB').textContent=m?'Esc  Menu':'Menu';
+  $('how').innerHTML=m?'<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o frecce: cammina</span><span><kbd>Mouse</kbd> guardati intorno</span><span><kbd>E</kbd><kbd>Spazio</kbd> o clic: apri la porta</span><span><kbd>Maiusc</kbd> passo svelto</span><span>Usa le cuffie.</span>':'<span>Pollice sinistro per camminare, destro per guardarti intorno. Usa le cuffie e togli la modalità silenziosa.</span>'};
+modo(!coarse);
+addEventListener('pointerdown',e=>modo(e.pointerType==='mouse'),true);
+const gioca=v=>document.body.classList.toggle('gioca',v);
 
 /* ---------- salvataggio ---------- */
 let found=[]; try{found=JSON.parse(localStorage.getItem('interno8.found')||'[]')}catch(e){}
@@ -224,7 +268,8 @@ R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMapp
 R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 const scene=new T.Scene();scene.background=new T.Color(0x000000);
 const cam=new T.PerspectiveCamera(70,1,.05,40);cam.rotation.order='YXZ';
-function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?80:66;cam.updateProjectionMatrix()}
+let baseF=66;
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const a=cam.aspect;baseF=a<1?80:Math.min(66,2*Math.atan(Math.tan(52*PI/180)/a)*180/PI);cam.fov=baseF;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 const hemi=new T.HemisphereLight(0xbfcfc4,0x4a3524,.36);scene.add(hemi);
 const bulb=new T.PointLight(0xffd9a0,1.25,15,1.3);bulb.castShadow=true;bulb.shadow.mapSize.set(1024,1024);bulb.shadow.bias=-.004;bulb.shadow.radius=3;scene.add(bulb);
@@ -482,7 +527,7 @@ const Q=[['Quante sedie c’erano?',['Una','Due','Tre'],1],['Che ora segnava l�
 const QF=['Da quale porta sei entrato, la prima volta?',['Da quella dietro','Da quella in fondo','Non sono mai entrato'],-1];
 const RS=['Strano. Lei ricorda diversamente.','Ne sei convinto. È questo che ci preoccupa.','L’altra volta avevi risposto un’altra cosa.'],RN=['Vedi? Non guardi davvero.','Eppure eri lì.','E ti fidi ancora di te?'];
 let qBag=[],doubt=0,mus=25;
-function chiedi(n,cb){if(!qBag.length)qBag=Q.slice().sort(()=>rnd()-.5);const q=n===7?QF:qBag.pop();write($('askQ'),q[0]);S.whisper(q[0]);[0,1,2].forEach(i=>{const b=$('a'+i);b.textContent=q[1][i];b.onclick=()=>{$('ask').hidden=true;const l=q[2]<0?'Nessuno ti ha visto entrare.':(i===q[2]?RS:RN)[rnd()*3|0];speak(l);cb()}});$('ask').hidden=false}
+function chiedi(n,cb){if(!qBag.length)qBag=Q.slice().sort(()=>rnd()-.5);const q=n===7?QF:qBag.pop();write($('askQ'),q[0]);S.whisper(q[0]);[0,1,2].forEach(i=>{const b=$('a'+i);b.textContent=q[1][i];b.dataset.k=i+1;b.onclick=()=>{$('ask').hidden=true;blocca();const l=q[2]<0?'Nessuno ti ha visto entrare.':(i===q[2]?RS:RN)[rnd()*3|0];speak(l);cb()}});if(document.exitPointerLock)document.exitPointerLock();$('ask').hidden=false}
 
 /* ---------- stato di gioco ---------- */
 let st='title',N=0,anom=-1,bag=[],lastA=[],plain=0,errs=0,time=0,runNew=0;
@@ -518,37 +563,47 @@ function resolve(dir){
   else{errs++;N=0;m=had?'Qualcosa era cambiato. Interno 0.':'Era tutto uguale. Interno 0.';S.bad()}
   enter(pick());st='play';fadeT=0;if(m)say(m,4);
 }
-function win(){st='end';S.win();if(document.exitPointerLock)document.exitPointerLock();const s=Math.round(time),mi=s/60|0;
+function win(){st='end';gioca(0);S.win();if(document.exitPointerLock)document.exitPointerLock();const s=Math.round(time),mi=s/60|0;
   $('stats').textContent=`Tempo: ${mi?mi+' min e ':''}${s%60} s. ${errs?(errs===1?'Un errore':errs+' errori')+' lungo la strada.':'Nessun errore.'}`;
   $('left').textContent=found.length<TOT?`Anomalie riconosciute: ${found.length} su ${TOT}. Le altre sono ancora lì dentro.`:'Hai visto tutte le anomalie della stanza.';
   $('end').hidden=false;$('menuB').hidden=true;fadeT=1;won++;try{localStorage.setItem('interno8.won',won)}catch(e){}
   $('endT').textContent='Sei uscito';$('again').textContent='Gioca ancora';setTimeout(()=>{if(st==='end'){$('endT').textContent='Era già così';$('again').textContent='Torna a casa';S.whisper('torna a casa')}},7000)}
-function newGame(){initAudio();N=0;errs=0;time=0;runNew=0;plain=0;bag=[];rooms=0;heard=new Set();hush();$('ask').hidden=true;leave=null;fadeV=1;fadeT=0;enter(-1);for(const i of ['home','menu','end','reg'])$(i).hidden=true;$('menuB').hidden=false;st='play';say(won?'Bentornato. Qui è tutto al suo posto. Guarda bene.':'Interno 0. Qui è tutto al suo posto. Guarda bene.',6)}
-function pause(){if(st!=='play')return;st='pause';$('menu').hidden=false;$('menuB').hidden=true;$('act').hidden=true;drop();Mus.step(0,N,0,false);if(document.exitPointerLock)document.exitPointerLock()}
-function resume(){st='play';$('menu').hidden=true;$('menuB').hidden=false}
-function registro(){$('cnt').textContent=`Anomalie riconosciute: ${found.length} su ${TOT}`;$('list').innerHTML=found.map(i=>A[i]?`<li>${A[i][0]}</li>`:'').join('')||'<li>Ancora niente. Compaiono qui quando le riconosci e torni indietro.</li>';$('reg').hidden=false}
+function newGame(){initAudio();N=0;errs=0;time=0;runNew=0;plain=0;bag=[];rooms=0;heard=new Set();hush();$('ask').hidden=true;leave=null;fadeV=1;fadeT=0;enter(-1);for(const i of ['home','menu','end','reg'])$(i).hidden=true;$('menuB').hidden=false;st='play';gioca(1);if(document.activeElement)document.activeElement.blur();say(won?'Bentornato. Qui è tutto al suo posto. Guarda bene.':'Interno 0. Qui è tutto al suo posto. Guarda bene.',6)}
+function pause(){if(st!=='play')return;st='pause';pT=performance.now();gioca(0);$('menu').hidden=false;$('menuB').hidden=true;$('act').hidden=true;drop();$('res').focus();Mus.step(0,N,0,false);if(document.exitPointerLock)document.exitPointerLock()}
+function resume(){st='play';gioca(1);if(mouse)blocca();$('menu').hidden=true;$('menuB').hidden=false}
+function registro(){$('cnt').textContent=`Anomalie riconosciute: ${found.length} su ${TOT}`;$('list').innerHTML=found.map(i=>A[i]?`<li>${A[i][0]}</li>`:'').join('')||'<li>Ancora niente. Compaiono qui quando le riconosci e torni indietro.</li>';$('reg').hidden=false;$('regX').focus()}
 
 /* ---------- comandi ---------- */
 let joy=null,look=null;const jv={x:0,y:0},cv=$('c');
 const drop=()=>{joy=look=null;jv.x=jv.y=0;$('stick').hidden=true;for(const k in key)key[k]=0};
 const turn=(dx,dy,k)=>{if(st!=='play')return;P.yaw-=dx*k*sens;P.pitch=clamp(P.pitch-dy*k*sens,-1.35,1.35)};
+const locked=()=>document.pointerLockElement===cv;
+let pT=0;
+const blocca=()=>{if(!mouse)return;try{const q=cv.requestPointerLock&&cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(_){}};
+document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('lock',locked());if(!locked()&&st==='play')pause()});
 cv.addEventListener('pointerdown',e=>{if(st!=='play')return;
-  if(e.pointerType==='mouse'){try{const q=cv.requestPointerLock&&cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(_){ }look={id:e.pointerId,x:e.clientX,y:e.clientY,m:1};return}
+  if(e.pointerType==='mouse'&&locked()){if(near&&e.button===0)go(near);return}
+  if(e.pointerType==='mouse'){blocca();look={id:e.pointerId,x:e.clientX,y:e.clientY,m:1};return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(!joy&&e.clientX<innerWidth*.45){joy={id:e.pointerId,x:e.clientX,y:e.clientY};const s=$('stick');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform='';s.hidden=false}
   else if(!look)look={id:e.pointerId,x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{
-  if(document.pointerLockElement===cv){turn(e.movementX,e.movementY,.0022);return}
+  if(locked()){turn(e.movementX,e.movementY,.0022);return}
   if(joy&&e.pointerId===joy.id){let dx=(e.clientX-joy.x)/46,dy=(e.clientY-joy.y)/46;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}jv.x=dx;jv.y=dy;$('stick').firstChild.style.transform=`translate(${dx*36}px,${dy*36}px)`}
   else if(look&&e.pointerId===look.id){turn(e.clientX-look.x,e.clientY-look.y,look.m?.004:.0062);look.x=e.clientX;look.y=e.clientY}});
 const up=e=>{if(joy&&e.pointerId===joy.id){joy=null;jv.x=jv.y=0;$('stick').hidden=true}if(look&&e.pointerId===look.id)look=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',drop);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{key[e.code]=1;if(/^Arrow|Space/.test(e.code)&&st==='play')e.preventDefault();if(e.repeat)return;if(e.code==='KeyE'&&near)go(near);if(e.code==='KeyP'||e.code==='Escape'){if(st==='play')pause();else if(st==='pause'&&$('reg').hidden)resume()}});
+addEventListener('keydown',e=>{key[e.code]=1;if(/^Arrow|Space/.test(e.code)&&st==='play')e.preventDefault();if(e.repeat)return;if(/^(KeyE|Space|Enter|NumpadEnter)$/.test(e.code)&&near&&st==='play'&&document.activeElement!==$('act'))go(near);if(/^(Digit|Numpad)[123]$/.test(e.code)&&!$('ask').hidden)$('a'+(e.code.slice(-1)-1)).click();
+  if(e.code==='KeyF'&&(st==='play'||st==='pause'))intero();
+  if(e.code==='KeyP'||e.code==='Escape'){if(!$('reg').hidden)$('regX').click();else if(st==='play')pause();else if(st==='pause'&&performance.now()-pT>350)resume()}});
 addEventListener('keyup',e=>{key[e.code]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend()}else if(ac)ac.resume()});
-$('act').onclick=()=>near&&go(near);$('start').onclick=$('again').onclick=$('rest').onclick=newGame;
-$('menuB').onclick=pause;$('res').onclick=resume;$('regB').onclick=$('reg2').onclick=$('reg3').onclick=registro;$('regX').onclick=()=>{$('reg').hidden=true};
+const intero=()=>{try{const q=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(q&&q.catch)q.catch(()=>{})}catch(_){}};
+$('full').hidden=!document.fullscreenEnabled;$('full').onclick=intero;
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Esci da schermo intero':'Schermo intero'});
+$('act').onclick=()=>near&&go(near);$('start').onclick=$('again').onclick=$('rest').onclick=()=>{newGame();blocca()};
+$('menuB').onclick=pause;$('res').onclick=()=>{resume()};$('regB').onclick=$('reg2').onclick=$('reg3').onclick=registro;$('regX').onclick=()=>{$('reg').hidden=true};
 $('snd').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:.9;$('snd').textContent='Audio: '+(mute?'spento':'acceso')};
 for(const [id,k] of [['vm','m'],['vf','f']]){try{const v=localStorage.getItem('interno8.'+id);if(v!==null)$(id).value=v}catch(e){}
   const ap=()=>{const v=$(id).value/100;if(k==='m'){volM=v;if(musB)musB.gain.value=musR.gain.value=v}else{volF=v;if(fxB)fxB.gain.value=fxR.gain.value=v}};ap();$(id).oninput=()=>{ap();try{localStorage.setItem('interno8.'+id,$(id).value)}catch(e){}}}
@@ -557,7 +612,7 @@ $('sens').oninput=e=>{sens=e.target.value/10};
 function move(dt){
   let x=jv.x+((key.KeyD||key.ArrowRight)?1:0)-((key.KeyA||key.ArrowLeft)?1:0),y=jv.y+((key.KeyS||key.ArrowDown)?1:0)-((key.KeyW||key.ArrowUp)?1:0);
   const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
-  const v=2.15*dt,s=Math.sin(P.yaw),c=Math.cos(P.yaw),dx=(x*c+y*s)*v,dz=(y*c-x*s)*v,q=.24;
+  const v=(key.ShiftLeft||key.ShiftRight?3.1:2.15)*dt,s=Math.sin(P.yaw),c=Math.cos(P.yaw),dx=(x*c+y*s)*v,dz=(y*c-x*s)*v,q=.24;
   const hit=(X,Z)=>Object.values(r.solids).some(b=>X>b[0]-q&&X<b[1]+q&&Z>b[2]-q&&Z<b[3]+q);
   const nx=clamp(P.x+dx,-W+.32,W-.32),nz=clamp(P.z+dz,-D+.4,D-.4);const ox=P.x,oz=P.z;
   if(!hit(nx,P.z))P.x=nx;if(!hit(P.x,nz))P.z=nz;
@@ -587,11 +642,11 @@ function frame(t){
   }
   fadeV+=(fadeT-fadeV)*Math.min(1,dt*(fadeT?7:3.2));$('fade').style.opacity=st==='title'?0:fadeV.toFixed(3);
   if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
-  if(!calm&&st==='play'){const f=(cam.aspect<1?80:66)-Math.min(9,Math.max(0,still-2)*.9);if(Math.abs(f-cam.fov)>.02){cam.fov+=(f-cam.fov)*Math.min(1,dt*(f>cam.fov?5:1.2));cam.updateProjectionMatrix()}}
+  if(!calm&&st==='play'){const f=baseF-Math.min(9,Math.max(0,still-2)*.9);if(Math.abs(f-cam.fov)>.02){cam.fov+=(f-cam.fov)*Math.min(1,dt*(f>cam.fov?5:1.2));cam.updateProjectionMatrix()}}
   R.render(scene,cam);
 }
 /* ---------- avvio ---------- */
-const boot=d=>{enter(-1);if(won)A[33][1]();$('start').disabled=false;$('start').textContent='Entra';
+const boot=d=>{enter(-1);if(won)A[33][1]();$('start').disabled=false;$('start').textContent='Entra';if(mouse)$('start').focus({preventScroll:true});
   if(d&&d.on){newGame();N=clamp(d.N|0,0,7);errs=d.errs|0;time=+d.time||0;enter(-1);say('Interno '+N+'.');pause()}
   requestAnimationFrame(frame)};
 {const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=rnd()*255;d.data[i+3]=rnd()*150}g.putImageData(d,0,0);$('grain').style.backgroundImage=`url(${c.toDataURL()})`}
