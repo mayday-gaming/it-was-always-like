@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>It Was Always Like This</title>
-<meta name="claude:search" content="Gioco horror in prima persona in 3D: la stessa stanza di un vecchio condominio si ripete, e a volte qualcosa è diverso. Se noti un'anomalia torni indietro, altrimenti vai avanti, fino all'interno 8, mentre una voce osserva come guardi, ti interroga e nega quello che ricordi. Tensione psicologica più che spaventi improvvisi. Carta da parati verde macchiata, luce malata, scritte a mano tremolanti. Si gioca con il telefono, in verticale o orizzontale, o al computer con tastiera e mouse. Genere: caccia alle anomalie, stile Exit 8, stanza infinita, spazio liminale.">
+<meta name="claude:search" content="Gioco horror in prima persona in 3D: la stessa stanza di un vecchio condominio si ripete, e a volte qualcosa è diverso. Se noti un'anomalia torni indietro, altrimenti vai avanti, fino alla realtà 8, mentre una voce osserva come guardi, ti interroga e nega quello che ricordi. Tensione psicologica più che spaventi improvvisi. Carta da parati verde macchiata, luce malata, scritte a mano tremolanti. Si gioca con il telefono, in verticale o orizzontale, o al computer con tastiera e mouse. Genere: caccia alle anomalie, stile Exit 8, stanza infinita, spazio liminale.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Oranienbaum&family=Special+Elite&display=swap">
 <style>
@@ -309,7 +309,7 @@ function calT(all8){return tex(256,340,(g,w,h)=>{g.fillStyle='#ece4d0';g.fillRec
 function noteT(bad,lines){return tex(300,400,(g,w,h)=>{g.fillStyle='#e6dcc2';g.fillRect(0,0,w,h);g.fillStyle='#231a12';g.textAlign='center';g.font="32px 'Special Elite',Georgia,serif";
   if(bad){g.fillStyle='#7d1d16';g.font="40px 'Homemade Apple',Georgia,serif";['NON','GIRARTI'].forEach((s,i)=>g.fillText(s,w/2,180+i*60))}
   else{g.fillText('AVVISO',w/2,56);g.font=lines?"18px 'Homemade Apple',Georgia,serif":"19px 'Special Elite',Georgia,serif";(lines||['Ai signori condomini','','Se notate variazioni,','tornate indietro.','','Se nulla è variato,','proseguite.','','L’amministrazione']).forEach((s,i)=>g.fillText(s,w/2,110+i*30))}})}
-function plateT(n,flip,txt){return tex(512,160,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#e8c57a');q.addColorStop(.5,'#c0913f');q.addColorStop(1,'#dcb566');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#5a3d12';g.lineWidth=5;g.strokeRect(12,12,w-24,h-24);if(flip){g.translate(w,0);g.scale(-1,1)}g.fillStyle='#2b1b06';g.textAlign='center';g.textBaseline='middle';g.font='92px Oranienbaum,Georgia,serif';g.fillText(txt||'Interno '+n,w/2,h/2+4)})}
+function plateT(n,flip,txt){return tex(512,160,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#e8c57a');q.addColorStop(.5,'#c0913f');q.addColorStop(1,'#dcb566');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#5a3d12';g.lineWidth=5;g.strokeRect(12,12,w-24,h-24);if(flip){g.translate(w,0);g.scale(-1,1)}g.fillStyle='#2b1b06';g.textAlign='center';g.textBaseline='middle';g.font='92px Oranienbaum,Georgia,serif';g.fillText(txt||'Realtà '+n,w/2,h/2+4)})}
 /* il cavedio: un muro a due metri, e nient'altro */
 const facT=()=>tex(1536,2048,(g,w,h)=>{const U=256;let q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#10131a');q.addColorStop(.45,'#23221f');q.addColorStop(1,'#050506');g.fillStyle=q;g.fillRect(0,0,w,h);
   for(let i=0;i<120;i++){const x=rnd()*w,y=rnd()*h,R0=40+rnd()*170,G=g.createRadialGradient(x,y,0,x,y,R0),d=rnd()<.6;G.addColorStop(0,d?'rgba(4,4,4,.26)':'rgba(92,80,60,.11)');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(x-R0,y-R0,2*R0,2*R0)}
@@ -651,8 +651,8 @@ function resolve(dir){
   if(N>=8){win();return}
   const had=anom>=0,ok=had===(dir<0);
   let m='';
-  if(ok){if(had&&!found.includes(anom)){found.push(anom);runNew++;save()}N++;m=N===8?'Interno 8. È mattina.':''}
-  else{errs++;N=0;if(had){miss++;try{localStorage.setItem('interno8.miss',miss)}catch(e){}}m=had?'Qualcosa era cambiato. Interno 0.':'Era tutto uguale. Interno 0.';S.bad()}
+  if(ok){if(had&&!found.includes(anom)){found.push(anom);runNew++;save()}N++;m=N===8?'Realtà 8. È mattina.':''}
+  else{errs++;N=0;if(had){miss++;try{localStorage.setItem('interno8.miss',miss)}catch(e){}}m=had?'Qualcosa era cambiato. Realtà 0.':'Era tutto uguale. Realtà 0.';S.bad()}
   enter(pick());st='play';fadeT=0;if(m)say(m,4);
 }
 function win(){st='end';gioca(0);S.win();if(document.exitPointerLock)document.exitPointerLock();const s=Math.round(time),mi=s/60|0;
@@ -660,7 +660,7 @@ function win(){st='end';gioca(0);S.win();if(document.exitPointerLock)document.ex
   $('left').textContent=found.length<TOT?`Anomalie riconosciute: ${found.length} su ${TOT}. Le altre sono ancora lì dentro.`:'Hai visto tutte le anomalie della stanza.';
   $('end').hidden=false;$('menuB').hidden=true;fadeT=1;won++;try{localStorage.setItem('interno8.won',won)}catch(e){}
   $('endT').textContent='Sei uscito';$('again').textContent='Gioca ancora';setTimeout(()=>{if(st==='end'){$('endT').textContent='Era già così';$('again').textContent='Torna a casa';S.whisper('torna a casa')}},7000)}
-function newGame(){initAudio();N=0;errs=0;time=0;runNew=0;plain=0;bag=[];rooms=0;heard=new Set();hush();$('ask').hidden=true;leave=null;fadeV=1;fadeT=0;enter(-1);for(const i of ['home','menu','end','reg'])$(i).hidden=true;$('menuB').hidden=false;st='play';gioca(1);if(document.activeElement)document.activeElement.blur();say(won?'Bentornato. Qui è tutto al suo posto. Guarda bene.':'Interno 0. Qui è tutto al suo posto. Guarda bene.',6)}
+function newGame(){initAudio();N=0;errs=0;time=0;runNew=0;plain=0;bag=[];rooms=0;heard=new Set();hush();$('ask').hidden=true;leave=null;fadeV=1;fadeT=0;enter(-1);for(const i of ['home','menu','end','reg'])$(i).hidden=true;$('menuB').hidden=false;st='play';gioca(1);if(document.activeElement)document.activeElement.blur();say(won?'Bentornato. Qui è tutto al suo posto. Guarda bene.':'Realtà 0. Qui è tutto al suo posto. Guarda bene.',6)}
 function pause(){if(st!=='play')return;st='pause';gioca(0);$('menu').hidden=false;$('menuB').hidden=true;$('act').hidden=true;drop();$('res').focus();Mus.step(0,N,0,false);if(document.exitPointerLock)document.exitPointerLock()}
 function resume(){st='play';gioca(1);if(mouse)blocca();$('menu').hidden=true;$('menuB').hidden=false}
 const CAT=[['Il ritratto',[2,3,4,5,44]],['Le porte',[11,12,25,26,34,47,48]],['La finestra',[14,15,16,17]],['Ore, date e scritte',[0,1,6,39,7,38,28,40,49]],['Mobili e oggetti',[8,9,37,45,10,32,19,20,23,24,27]],['La stanza',[13,21,29,35,41,43]],['Qualcuno',[31,33,36,42,46,18,22]]];
@@ -747,7 +747,7 @@ function frame(t){
 }
 /* ---------- avvio ---------- */
 const boot=d=>{enter(-1);if(won)A[33][1]();$('start').disabled=false;$('start').textContent='Entra';if(mouse)$('start').focus({preventScroll:true});
-  if(d&&d.on){newGame();N=clamp(d.N|0,0,7);errs=d.errs|0;time=+d.time||0;enter(-1);say('Interno '+N+'.');pause()}
+  if(d&&d.on){newGame();N=clamp(d.N|0,0,7);errs=d.errs|0;time=+d.time||0;enter(-1);say('Realtà '+N+'.');pause()}
   requestAnimationFrame(frame)};
 {const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=rnd()*255;d.data[i+3]=rnd()*150}g.putImageData(d,0,0);$('grain').style.backgroundImage=`url(${c.toDataURL()})`}
 const hot=window.claude&&window.claude.hot;
