@@ -149,8 +149,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const coarse=matchMedia('(pointer:coarse)').matches;
 /* tocco o mouse: si adatta all'ultimo che usi */
 let mouse=null;
-const modo=m=>{if(m===mouse)return;mouse=m;document.body.classList.toggle('mouse',m);$('menuB').textContent=m?'Esc  Menu':'Menu';
-  $('how').innerHTML=m?'<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o frecce: cammina</span><span><kbd>Mouse</kbd> guardati intorno</span><span><kbd>E</kbd><kbd>Spazio</kbd> o clic: apri la porta</span><span><kbd>Maiusc</kbd> passo svelto</span><span>Usa le cuffie.</span>':'<span>Pollice sinistro per camminare, destro per guardarti intorno. Usa le cuffie e togli la modalità silenziosa.</span>'};
+const modo=m=>{if(m===mouse)return;mouse=m;document.body.classList.toggle('mouse',m);$('menuB').textContent=m?'P  Menu':'Menu';
+  $('how').innerHTML=m?'<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o frecce: cammina</span><span><kbd>Mouse</kbd> guardati intorno</span><span><kbd>E</kbd><kbd>Spazio</kbd> o clic: apri la porta</span><span><kbd>Maiusc</kbd> passo svelto</span><span><kbd>P</kbd> pausa</span><span>Usa le cuffie.</span>':'<span>Pollice sinistro per camminare, destro per guardarti intorno. Usa le cuffie e togli la modalità silenziosa.</span>'};
 modo(!coarse);
 addEventListener('pointerdown',e=>modo(e.pointerType==='mouse'),true);
 const gioca=v=>document.body.classList.toggle('gioca',v);
@@ -569,7 +569,7 @@ function win(){st='end';gioca(0);S.win();if(document.exitPointerLock)document.ex
   $('end').hidden=false;$('menuB').hidden=true;fadeT=1;won++;try{localStorage.setItem('interno8.won',won)}catch(e){}
   $('endT').textContent='Sei uscito';$('again').textContent='Gioca ancora';setTimeout(()=>{if(st==='end'){$('endT').textContent='Era già così';$('again').textContent='Torna a casa';S.whisper('torna a casa')}},7000)}
 function newGame(){initAudio();N=0;errs=0;time=0;runNew=0;plain=0;bag=[];rooms=0;heard=new Set();hush();$('ask').hidden=true;leave=null;fadeV=1;fadeT=0;enter(-1);for(const i of ['home','menu','end','reg'])$(i).hidden=true;$('menuB').hidden=false;st='play';gioca(1);if(document.activeElement)document.activeElement.blur();say(won?'Bentornato. Qui è tutto al suo posto. Guarda bene.':'Interno 0. Qui è tutto al suo posto. Guarda bene.',6)}
-function pause(){if(st!=='play')return;st='pause';pT=performance.now();gioca(0);$('menu').hidden=false;$('menuB').hidden=true;$('act').hidden=true;drop();$('res').focus();Mus.step(0,N,0,false);if(document.exitPointerLock)document.exitPointerLock()}
+function pause(){if(st!=='play')return;st='pause';gioca(0);$('menu').hidden=false;$('menuB').hidden=true;$('act').hidden=true;drop();$('res').focus();Mus.step(0,N,0,false);if(document.exitPointerLock)document.exitPointerLock()}
 function resume(){st='play';gioca(1);if(mouse)blocca();$('menu').hidden=true;$('menuB').hidden=false}
 function registro(){$('cnt').textContent=`Anomalie riconosciute: ${found.length} su ${TOT}`;$('list').innerHTML=found.map(i=>A[i]?`<li>${A[i][0]}</li>`:'').join('')||'<li>Ancora niente. Compaiono qui quando le riconosci e torni indietro.</li>';$('reg').hidden=false;$('regX').focus()}
 
@@ -578,9 +578,8 @@ let joy=null,look=null;const jv={x:0,y:0},cv=$('c');
 const drop=()=>{joy=look=null;jv.x=jv.y=0;$('stick').hidden=true;for(const k in key)key[k]=0};
 const turn=(dx,dy,k)=>{if(st!=='play')return;P.yaw-=dx*k*sens;P.pitch=clamp(P.pitch-dy*k*sens,-1.35,1.35)};
 const locked=()=>document.pointerLockElement===cv;
-let pT=0;
 const blocca=()=>{if(!mouse)return;try{const q=cv.requestPointerLock&&cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(_){}};
-document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('lock',locked());if(!locked()&&st==='play')pause()});
+document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('lock',locked());if(!locked()&&st==='play')say('Clicca per tornare a guardarti intorno. P per la pausa.',4)});
 cv.addEventListener('pointerdown',e=>{if(st!=='play')return;
   if(e.pointerType==='mouse'&&locked()){if(near&&e.button===0)go(near);return}
   if(e.pointerType==='mouse'){blocca();look={id:e.pointerId,x:e.clientX,y:e.clientY,m:1};return}
@@ -596,7 +595,8 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventLi
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{key[e.code]=1;if(/^Arrow|Space/.test(e.code)&&st==='play')e.preventDefault();if(e.repeat)return;if(/^(KeyE|Space|Enter|NumpadEnter)$/.test(e.code)&&near&&st==='play'&&document.activeElement!==$('act'))go(near);if(/^(Digit|Numpad)[123]$/.test(e.code)&&!$('ask').hidden)$('a'+(e.code.slice(-1)-1)).click();
   if(e.code==='KeyF'&&(st==='play'||st==='pause'))intero();
-  if(e.code==='KeyP'||e.code==='Escape'){if(!$('reg').hidden)$('regX').click();else if(st==='play')pause();else if(st==='pause'&&performance.now()-pT>350)resume()}});
+  if(e.code==='Escape'&&!$('reg').hidden)$('regX').click();
+  if(e.code==='KeyP'){if(!$('reg').hidden)$('regX').click();else if(st==='play')pause();else if(st==='pause')resume()}});
 addEventListener('keyup',e=>{key[e.code]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(ac)ac.suspend()}else if(ac)ac.resume()});
 const intero=()=>{try{const q=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(q&&q.catch)q.catch(()=>{})}catch(_){}};

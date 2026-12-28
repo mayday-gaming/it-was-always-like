@@ -19,7 +19,7 @@ There are 49 anomalies to find. Nothing chases you.
 | Look | Right thumb | Mouse |
 | Open doors | On-screen button | E, Space, Enter or click |
 | Answer questions | Tap | 1, 2, 3 |
-| Pause | Menu button | Esc or P |
+| Pause | Menu button | P |
 | Full screen | From the menu, where supported | F |
 
 Headphones recommended.
