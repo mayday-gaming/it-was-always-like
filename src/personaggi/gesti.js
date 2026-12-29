@@ -1,4 +1,4 @@
-/* Quello che si fa davanti a uno specchio quando si crede di essere soli: baffi, guancia, capelli. */
+/* Quello che si fa davanti a uno specchio quando si crede di essere soli: baffi, guancia, capelli, cravatta. */
 
 import { THREE } from '../grafica/three.js';
 import { caso, gradino, limita, morbido, PI } from '../nucleo/matematica.js';
@@ -55,9 +55,33 @@ const GESTI = [
     },
     testa: (t) => ({ pitch: 0.16 * Math.sin(t * PI), inclinazione: 0.05 }),
   },
+  {
+    nome: 'cravatta',
+    durata: 3.6,
+    /* il nodo sta sul petto, non sulla testa */
+    sulPetto: true,
+    dita: () => V(-0.8, 0.42, -0.3),
+    palmo: () => V(-0.1, -0.25, -1),
+    gomito: () => V(0.9, -1, 0.05),
+    /* smuove il nodo a destra e a sinistra, poi lo spinge su */
+    punta(t) {
+      const smuove = gradino(0.1, 0.2, t) * (1 - gradino(0.5, 0.6, t));
+      return V(0.004 + 0.008 * Math.sin(t * 32) * smuove, 0.206 + 0.016 * gradino(0.6, 0.82, t), 0.126);
+    },
+    /* l'altra mano tiene la cravatta più in basso e la tende */
+    altra: {
+      dita: () => V(-0.86, 0.12, -0.3),
+      palmo: () => V(-0.1, -0.1, -1),
+      gomito: () => V(0.9, -1, -0.1),
+      punta: (t) => V(-0.002, 0.092 - 0.03 * gradino(0.58, 0.8, t) + 0.012 * gradino(0.88, 1, t), 0.146),
+    },
+    testa: (t) => ({ pitch: -0.13 * gradino(0, 0.15, t), inclinazione: 0.05 * Math.sin(t * 9) }),
+  },
 ];
 
 const ENTRATA = 0.75;
+/** Punta delle dita con il braccio lungo il corpo, nello spazio del petto. */
+const FIANCO = { x: 0.236, y: -0.545, z: 0.075 };
 
 /** Restituisce una funzione da chiamare a ogni fotogramma: `puo` dice se è il momento di farsi vedere allo specchio. */
 export function gesticola(p) {
@@ -70,20 +94,39 @@ export function gesticola(p) {
   let tempo = 0;
   let attesa = tra(PRIMA_ATTESA);
 
-  const nelPetto = (punto) => {
-    punto.x *= s;
-    return punto.applyQuaternion(testa.quaternion).add(testa.position).add(collo.position);
+  /* i gesti sono scritti per la mano sinistra e specchiati per la destra; quasi tutti seguono la testa */
+  const punto = (v, lato, sulPetto) => {
+    v.x *= lato;
+    return sulPetto ? v : v.applyQuaternion(testa.quaternion).add(testa.position).add(collo.position);
   };
-  const direzione = (d) => {
-    d.x *= s;
-    return d.applyQuaternion(testa.quaternion);
+  const direzione = (v, lato, sulPetto) => {
+    v.x *= lato;
+    return sulPetto ? v : v.applyQuaternion(testa.quaternion);
+  };
+  /** La mano parte dal fianco, sale passando davanti al corpo e arriva: `k` è a che punto della strada si trova. */
+  const muovi = (mano, lato, sulPetto, t, k) => {
+    const verso = (vicino, lontano) => vicino.lerp(lontano, k);
+    const punta = verso(V(FIANCO.x * lato, FIANCO.y, FIANCO.z), punto(mano.punta(t), lato, sulPetto));
+    punta.z += 0.15 * Math.sin(PI * k);
+    portaLaMano(
+      ossa,
+      lato,
+      {
+        punta,
+        dita: verso(V(0, -1, 0.12), direzione(mano.dita(t), lato, sulPetto)),
+        palmo: verso(V(-0.9 * lato, 0, 0.35), direzione(mano.palmo(t), lato, sulPetto)),
+        gomitoVerso: verso(V(0.35 * lato, -0.2, -1), direzione(mano.gomito(t), lato, sulPetto)),
+      },
+      gradino(0, 0.12, k),
+    );
   };
 
   return (dt, puo) => {
     if (!gesto) {
       attesa -= puo ? dt : 0;
       if (attesa > 0) return;
-      gesto = GESTI.filter((altro) => altro !== ultimo)[(caso() * (GESTI.length - 1)) | 0];
+      const scelte = GESTI.filter((altro) => altro !== ultimo);
+      gesto = scelte[(caso() * scelte.length) | 0];
       s = caso() < 0.7 ? -1 : 1;
       tempo = 0;
     }
@@ -95,17 +138,8 @@ export function gesticola(p) {
     const { pitch, inclinazione } = gesto.testa(t);
     testa.rotation.x += pitch * k;
     testa.rotation.z += inclinazione * s * k;
-    portaLaMano(
-      ossa,
-      s,
-      {
-        punta: nelPetto(gesto.punta(t)),
-        dita: direzione(gesto.dita(t)),
-        palmo: direzione(gesto.palmo(t)),
-        gomitoVerso: direzione(gesto.gomito(t)),
-      },
-      k,
-    );
+    muovi(gesto, s, gesto.sulPetto, t, k);
+    if (gesto.altra) muovi(gesto.altra, -s, gesto.sulPetto, t, k);
     if (finito && k < 0.004) {
       ultimo = gesto;
       gesto = null;
