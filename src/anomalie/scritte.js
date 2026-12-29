@@ -9,13 +9,13 @@ import { lastra } from '../grafica/forme.js';
 import { cambiaTexture } from '../grafica/materiali.js';
 import { condiviso, dipingi } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
+import { testi } from '../lingue/lingua.js';
 import { caso, limita } from '../nucleo/matematica.js';
 
 export const ANOMALIE_SCRITTE = [
   {
     numero: 0,
     id: 'orologio-al-contrario',
-    nome: 'L’orologio girava al contrario',
     applica(stanza) {
       stanza.versoOrologio = -6;
     },
@@ -23,7 +23,6 @@ export const ANOMALIE_SCRITTE = [
   {
     numero: 1,
     id: 'orologio-solo-otto',
-    nome: 'L’orologio segnava solo le otto',
     applica(stanza) {
       cambiaTexture(
         stanza.quadrante,
@@ -34,7 +33,6 @@ export const ANOMALIE_SCRITTE = [
   {
     numero: 6,
     id: 'calendario-solo-otto',
-    nome: 'Sul calendario era sempre il giorno 8',
     applica(stanza) {
       cambiaTexture(
         stanza.calendario,
@@ -46,7 +44,6 @@ export const ANOMALIE_SCRITTE = [
   {
     numero: 39,
     id: 'calendario-di-oggi',
-    nome: 'Il calendario segnava oggi',
     intensa: true,
     applica(stanza) {
       cambiaTexture(stanza.calendario, textureCalendario('oggi'), 0.95);
@@ -55,43 +52,29 @@ export const ANOMALIE_SCRITTE = [
   {
     numero: 7,
     id: 'avviso-non-girarti',
-    nome: 'L’avviso diceva di non girarti',
     applica(stanza) {
       cambiaTexture(
         stanza.avviso,
-        condiviso('noteX', () => textureAvviso(1)),
+        condiviso('noteX-' + testi.codice, () => textureAvviso(1)),
       );
     },
   },
   {
     numero: 38,
     id: 'avviso-su-di-te',
-    nome: 'L’avviso parlava di te',
     intensa: true,
     applica(stanza) {
       const d = new Date(),
         h = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       cambiaTexture(
         stanza.avviso,
-        textureAvviso(0, [
-          'A chi sta leggendo',
-          '',
-          'Sono le ' + h + '.',
-          'Sei entrato ' + partita.stanzeViste + (partita.stanzeViste === 1 ? ' volta.' : ' volte.'),
-          partita.errori
-            ? 'Hai sbagliato ' + (partita.errori === 1 ? 'una volta.' : partita.errori + ' volte.')
-            : 'Non hai ancora sbagliato.',
-          'Lei tiene il conto.',
-          '',
-          'Adesso è dietro di te.',
-        ]),
+        textureAvviso(0, testi.scritte.avviso.suDiTe(h, partita.stanzeViste, partita.errori)),
       );
     },
   },
   {
     numero: 28,
     id: 'targa-a-rovescio',
-    nome: 'La targa era scritta a rovescio',
     applica(stanza) {
       stanza.targa.material[4] = new THREE.MeshStandardMaterial({
         map: textureTarga(stanza.livello, 1),
@@ -102,16 +85,17 @@ export const ANOMALIE_SCRITTE = [
   {
     numero: 40,
     id: 'targa-resta',
-    nome: 'La targa diceva di restare',
     intensa: true,
     applica(stanza) {
-      stanza.targa.material[4] = new THREE.MeshStandardMaterial({ map: textureTarga(0, 0, 'Resta'), roughness: 0.45 });
+      stanza.targa.material[4] = new THREE.MeshStandardMaterial({
+        map: textureTarga(0, 0, testi.scritte.targaResta),
+        roughness: 0.45,
+      });
     },
   },
   {
     numero: 49,
     id: 'conto-sul-muro',
-    nome: 'Qualcuno aveva inciso il conto sul muro',
     intensa: true,
     applica(stanza) {
       const t = dipingi(512, 512, (g) => {
@@ -136,8 +120,8 @@ export const ANOMALIE_SCRITTE = [
         }
         g.fillStyle = 'rgba(226,214,180,.85)';
         g.textAlign = 'center';
-        g.font = "46px 'Homemade Apple',cursive";
-        g.fillText('era già così', 256, 440);
+        g.font = `${testi.scritte.muro.length > 14 ? 34 : 46}px 'Homemade Apple',cursive`;
+        g.fillText(testi.scritte.muro, 256, 440, 500);
       });
       lastra(
         stanza.pareteSinistra,

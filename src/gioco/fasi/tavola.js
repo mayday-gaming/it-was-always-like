@@ -5,6 +5,7 @@ import { scricchiolio } from '../../audio/sintesi.js';
 import { luceAmbiente, luceFinestra, luceLampada } from '../../grafica/luci.js';
 import { aggiornaOmbre, camera } from '../../grafica/renderer.js';
 import { diretta } from '../../grafica/riprese.js';
+import { testi } from '../../lingue/lingua.js';
 import { deltaAngolo, limita, morbido, PI } from '../../nucleo/matematica.js';
 import { stanza } from '../../stanza/corrente.js';
 import { comandi } from '../../ui/comandi.js';
@@ -12,7 +13,6 @@ import { dissolvenza, messaggi, voceNelBuio } from '../../ui/hud.js';
 import { giocatore } from '../giocatore.js';
 import { dimenticaVicino } from '../interazione.js';
 import { macchina } from '../macchina.js';
-import { A_TAVOLA } from '../testi.js';
 import { parlaNelBuio, sussurraInStanza } from '../voce.js';
 
 const POSTO = { x: -0.93, z: -1.2, altezza: 1.2 };
@@ -125,10 +125,10 @@ function abbassaLeLuci() {
 }
 
 function parla() {
-  const prossima = A_TAVOLA[scena_.frase];
+  const prossima = testi.voce.aTavola[scena_.frase];
   if (!prossima || scena_.tempo <= prossima[0]) return;
   scena_.frase++;
-  if (scena_.frase < A_TAVOLA.length) {
+  if (scena_.frase < testi.voce.aTavola.length) {
     sussurraInStanza(prossima[1], 4.6);
     return;
   }

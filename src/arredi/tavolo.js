@@ -6,12 +6,13 @@ import { daPrefabbricato, fondi } from '../grafica/prefabbricati.js';
 import { materialeCentrino } from '../grafica/tessuti.js';
 import { condiviso, dipingi, grana } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
+import { testi } from '../lingue/lingua.js';
 import { caso, PI } from '../nucleo/matematica.js';
 import { crisantemi, textureVaso } from './fiori.js';
 
 /* tavolo: piano intarsiato, colonna a balaustro, zampe di leone */
 /** `parola` è quella incisa davanti al posto libero. */
-export const texturePiano = (parola = 'resta') =>
+export const texturePiano = (parola) =>
   dipingi(1024, 1024, (g, w, h) => {
     const c = 512;
     g.fillStyle = '#4a2614';
@@ -125,11 +126,15 @@ export const texturePiano = (parola = 'resta') =>
     grana(g, w, h, 8000, 0.08);
   });
 
-export const materialePiano = () =>
-  condiviso('piano', () => new THREE.MeshStandardMaterial({ map: texturePiano(), roughness: 0.24 }));
+/** Il piano di legno con incisa una parola. */
+export const materialePiano = (parola) =>
+  condiviso('piano-' + parola, () => new THREE.MeshStandardMaterial({ map: texturePiano(parola), roughness: 0.24 }));
+
+/* il prefabbricato si costruisce una volta sola: il piano vero, nella lingua giusta, si mette a ogni stanza */
+const pianoProvvisorio = new THREE.MeshStandardMaterial();
 
 function tavolo(p) {
-  const to = aggiungi(p, new THREE.CircleGeometry(0.548, 72), materialePiano(), 0, 0.7625, 0);
+  const to = aggiungi(p, new THREE.CircleGeometry(0.548, 72), pianoProvvisorio, 0, 0.7625, 0);
   to.rotation.x = -PI / 2;
   cilindro(p, 0.54, 0.54, 0.012, 0, 0.752, 0, NOCE, 48);
   /* bordo modanato con perline, fascia con festoni */
@@ -287,7 +292,8 @@ function tavolo(p) {
 export function montaTavolo(stanza) {
   const ta = (stanza.tavolo = gruppo(stanza.gruppo, -0.93, 0, -0.3));
   daPrefabbricato(ta, 'tavolo', tavolo);
-  stanza.piano = ta.children.find((pezzo) => pezzo.material === materialePiano());
+  stanza.piano = ta.children.find((pezzo) => pezzo.material === pianoProvvisorio);
+  stanza.piano.material = materialePiano(testi.scritte.resta);
   stanza.vaso = aggiungi(
     ta,
     new THREE.LatheGeometry(

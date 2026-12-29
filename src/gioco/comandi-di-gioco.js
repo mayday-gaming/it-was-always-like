@@ -1,6 +1,7 @@
 /* Le azioni che cambiano fase: nuova partita, pausa, ripresa. */
 
 import { avviaAudio } from '../audio/motore.js';
+import { testi } from '../lingue/lingua.js';
 import { archivio } from '../nucleo/archivio.js';
 import { dissolvenza, messaggi, voceNelBuio } from '../ui/hud.js';
 import { macchina } from './macchina.js';
@@ -18,9 +19,9 @@ export function nuovaPartita() {
 }
 
 function benvenuto() {
-  if (archivio.finali.includes('resta')) return 'Bentornato. La tua sedia è ancora calda.';
-  if (archivio.vittorie) return 'Bentornato. Qui è tutto al suo posto. Guarda bene.';
-  return 'Realtà 0. Qui è tutto al suo posto. Guarda bene.';
+  if (archivio.finali.includes('resta')) return testi.messaggi.sediaCalda;
+  if (archivio.vittorie) return testi.messaggi.bentornato;
+  return testi.messaggi.benvenuto;
 }
 
 export function mettiInPausa() {

@@ -16,7 +16,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 11,
     id: 'maniglia-invertita',
-    nome: 'La maniglia era dal lato sbagliato',
     applica(stanza) {
       stanza.portaFondo.maniglia.position.x = 0.09;
       stanza.portaFondo.maniglia.scale.x = -1;
@@ -25,7 +24,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 12,
     id: 'maniglia-assente',
-    nome: 'La porta in fondo non aveva maniglia',
     applica(stanza) {
       stanza.portaFondo.maniglia.visible = false;
     },
@@ -33,7 +31,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 25,
     id: 'chiazza-sotto-la-porta',
-    nome: 'Una chiazza scura usciva da sotto la porta',
     applica(stanza) {
       const m = aggiungi(
         stanza.gruppo,
@@ -70,7 +67,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 26,
     id: 'porta-al-posto-della-finestra',
-    nome: 'Al posto della finestra c’era una porta',
     applica(stanza) {
       stanza.finestra.visible = false;
       luceFinestra.intensity = 0;
@@ -82,7 +78,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 34,
     id: 'porta-in-fondo-sparita',
-    nome: 'Non c’era più la porta in fondo',
     intensa: true,
     applica(stanza) {
       stanza.portaFondo.telaio.visible = false;
@@ -94,7 +89,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 47,
     id: 'dita-sotto-la-porta',
-    nome: 'Delle dita spuntavano da sotto la porta',
     intensa: true,
     applica(stanza) {
       const g = gruppo(stanza.pareteFondo, 0, 0, 0),
@@ -130,7 +124,6 @@ export const ANOMALIE_PORTE = [
   {
     numero: 48,
     id: 'porta-ingresso-riaperta',
-    nome: 'La porta da cui eri entrato si era riaperta',
     intensa: true,
     applica(stanza) {
       stanza.portaIngresso.anta.rotation.y = 0.5;

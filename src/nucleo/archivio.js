@@ -82,6 +82,6 @@ export const archivio = {
     }
     scrivi('won', ++vittorie);
   },
-  leggiVolume: (canale, predefinito) => leggi(canale, predefinito),
-  scriviVolume: (canale, valore) => scrivi(canale, valore),
+  leggiPreferenza: (nome, predefinita) => leggi(nome, predefinita),
+  scriviPreferenza: (nome, valore) => scrivi(nome, valore),
 };

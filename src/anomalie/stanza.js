@@ -15,7 +15,6 @@ export const ANOMALIE_STANZA = [
   {
     numero: 13,
     id: 'luce-rossa',
-    nome: 'La luce era rossa',
     applica(stanza) {
       luceLampada.color.set(0xff4a36);
       stanza.paralume.material.color.set(0xb8281c);
@@ -26,7 +25,6 @@ export const ANOMALIE_STANZA = [
   {
     numero: 21,
     id: 'soffitto-che-scende',
-    nome: 'Il soffitto si abbassava',
     applica(stanza) {
       let y = ALTEZZA - 0.08;
       stanza.animazioni.push((dt) => {
@@ -38,7 +36,6 @@ export const ANOMALIE_STANZA = [
   {
     numero: 29,
     id: 'lampadario-che-oscilla',
-    nome: 'Il lampadario oscillava da solo',
     applica(stanza) {
       let t = 0;
       stanza.animazioni.push((dt) => {
@@ -51,7 +48,6 @@ export const ANOMALIE_STANZA = [
   {
     numero: 35,
     id: 'pareti-che-respirano',
-    nome: 'Le pareti respiravano',
     intensa: true,
     applica(stanza) {
       let t = 0,
@@ -72,7 +68,6 @@ export const ANOMALIE_STANZA = [
   {
     numero: 41,
     id: 'parati-con-gli-occhi',
-    nome: 'La carta da parati aveva gli occhi',
     intensa: true,
     applica(stanza) {
       const m = conTexture(condiviso('eyes', PARATI_CON_OCCHI), 0.95);
@@ -84,7 +79,6 @@ export const ANOMALIE_STANZA = [
   {
     numero: 43,
     id: 'orme-bagnate',
-    nome: 'Orme bagnate andavano dalla porta all’armadio',
     intensa: true,
     applica(stanza) {
       const m = new THREE.MeshBasicMaterial({

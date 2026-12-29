@@ -5,6 +5,7 @@ import { macchina } from './gioco/macchina.js';
 import { partita } from './gioco/partita.js';
 import { ULTIMA_REALTA } from './gioco/regole.js';
 import { entraNellaStanza } from './gioco/scelta.js';
+import { testi } from './lingue/lingua.js';
 import { limita } from './nucleo/matematica.js';
 import { messaggi } from './ui/hud.js';
 
@@ -29,6 +30,6 @@ export function ripristina(dati) {
   partita.errori = dati.errs | 0;
   partita.secondi = Number(dati.time) || 0;
   entraNellaStanza(null);
-  messaggi.mostra('Realtà ' + partita.livello + '.');
+  messaggi.mostra(testi.realta(partita.livello) + '.');
   mettiInPausa();
 }

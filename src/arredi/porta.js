@@ -5,6 +5,7 @@ import { LEGNO, LEGNO_T, materiale, NERO, NOCE, OTTONE } from '../grafica/materi
 import { fondi } from '../grafica/prefabbricati.js';
 import { condiviso, dipingi, grana } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
+import { testi } from '../lingue/lingua.js';
 import { caso, PI } from '../nucleo/matematica.js';
 
 const texturePorta = () =>
@@ -170,10 +171,10 @@ export function porta(p) {
 }
 
 /** Una targa per ogni scritta, dipinta una volta sola. */
-export const textureTarga = (n, flip = 0, txt = '') =>
-  condiviso(`targa-${n}-${flip}-${txt}`, () => dipingiTarga(n, flip, txt));
+export const textureTarga = (n, flip = 0, txt = testi.realta(n)) =>
+  condiviso(`targa-${flip}-${txt}`, () => dipingiTarga(flip, txt));
 
-function dipingiTarga(n, flip, txt) {
+function dipingiTarga(flip, txt) {
   return dipingi(512, 160, (g, w, h) => {
     const q = g.createLinearGradient(0, 0, w, h);
     q.addColorStop(0, '#e8c57a');
@@ -192,7 +193,7 @@ function dipingiTarga(n, flip, txt) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = '92px Oranienbaum,Georgia,serif';
-    g.fillText(txt || 'Realtà ' + n, w / 2, h / 2 + 4);
+    g.fillText(txt, w / 2, h / 2 + 4);
   });
 }
 

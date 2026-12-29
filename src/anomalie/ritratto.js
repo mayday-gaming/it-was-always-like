@@ -13,7 +13,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 2,
     id: 'ritratto-senza-volto',
-    nome: 'Il ritratto non aveva volto',
     applica(stanza) {
       cambiaTexture(
         stanza.ritratto,
@@ -25,7 +24,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 3,
     id: 'ritratto-sorride',
-    nome: 'Il ritratto sorrideva',
     applica(stanza) {
       cambiaTexture(
         stanza.ritratto,
@@ -37,7 +35,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 4,
     id: 'ritratto-di-spalle',
-    nome: 'Il ritratto ti dava le spalle',
     applica(stanza) {
       cambiaTexture(
         stanza.ritratto,
@@ -49,7 +46,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 5,
     id: 'ritratto-ti-segue',
-    nome: 'Gli occhi del ritratto ti seguivano',
     applica(stanza) {
       const t = nuovoBersaglio();
       stanza.bersagli.push(t);
@@ -71,7 +67,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 44,
     id: 'ritratto-sei-tu',
-    nome: 'Nel quadro c’eri tu, visto da dietro',
     intensa: true,
     applica(stanza) {
       const h = diretta(stanza, stanza.ritratto, 180, 240, 0xc9b48c);
@@ -88,7 +83,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 50,
     id: 'quadretti-voltati',
-    nome: 'I quadretti erano voltati verso il muro',
     intensa: true,
     applica(stanza) {
       stanza.quadretti.forEach((g) => {
@@ -100,7 +94,6 @@ export const ANOMALIE_RITRATTO = [
   {
     numero: 51,
     id: 'quadretti-con-lei',
-    nome: 'In ogni quadretto c’era lei',
     intensa: true,
     applica(stanza) {
       const m = conTexture(

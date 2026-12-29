@@ -26,7 +26,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 53,
     id: 'lui-sul-divano',
-    nome: 'Un uomo sedeva sul divano, senza volto',
     intensa: true,
     applica(stanza) {
       const lui = figura(stanza.gruppo, 2.42, 0.5, -PI / 2, 1, { seduto: true, cappello: true, volto: false });
@@ -45,7 +44,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 31,
     id: 'lei-nell-angolo',
-    nome: 'Lei era in piedi nell’angolo e ti fissava',
     applica(stanza) {
       const g = signora(stanza.gruppo, 1.6, -3.95, 0.2);
       g.scale.setScalar(1.06);
@@ -58,7 +56,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 33,
     id: 'lei-a-tavola',
-    nome: 'La donna del ritratto era seduta a tavola',
     intensa: true,
     applica(stanza) {
       cambiaTexture(
@@ -73,7 +70,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 36,
     id: 'ombra-che-indica',
-    nome: 'Un’ombra senza nessuno ti indicava',
     intensa: true,
     applica(stanza) {
       const t = condiviso('ombra', () =>
@@ -119,7 +115,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 42,
     id: 'lei-dopo-il-buio',
-    nome: 'Quando tornava la luce lei era contro il muro',
     intensa: true,
     applica(stanza) {
       const g = signora(stanza.gruppo, 1.6, -4.12, PI);
@@ -168,7 +163,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 46,
     id: 'lei-contro-il-muro',
-    nome: 'Qualcuno sedeva con la faccia al muro',
     intensa: true,
     applica(stanza) {
       delete stanza.solidi.sediaLibera;
@@ -187,7 +181,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 18,
     id: 'lei-nell-armadio',
-    nome: 'Qualcuno guardava dall’armadio',
     applica(stanza) {
       stanza.ante[0].rotation.y = -0.95;
       const g = signora(stanza.armadio, -0.36, -0.06, 0);
@@ -208,7 +201,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 22,
     id: 'cappotto-con-le-gambe',
-    nome: 'Il cappotto aveva le gambe',
     applica(stanza) {
       for (const a of [-1, 1]) {
         cilindro(stanza.cappotto, 0.055, 0.045, 0.62, a * 0.09, 0.36, 0.06, materiale(0x1c1a1c, 1), 12);
@@ -219,7 +211,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 57,
     id: 'riflesso-senza-volto',
-    nome: 'Nello specchio non avevi più la faccia',
     intensa: true,
     applica(stanza) {
       stanza.riflesso.testa.mostraVolto(false);
@@ -234,7 +225,6 @@ export const ANOMALIE_PRESENZE = [
   {
     numero: 52,
     id: 'lei-nello-specchio',
-    nome: 'Lei era nello specchio, ma non nella stanza',
     intensa: true,
     applica(stanza) {
       const g = signora(stanza.gruppo, 0, 0, 0);

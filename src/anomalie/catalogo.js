@@ -1,4 +1,5 @@
-/* Catalogo delle anomalie. Ognuna è una strategia: { numero, id, nome, applica(stanza) }.
+/* Catalogo delle anomalie. Ognuna è una strategia: { numero, id, applica(stanza) }.
+   Il nome che si legge nel registro sta nei dizionari, sotto lo stesso id.
    Il numero finisce nei salvataggi: non va mai riusato né cambiato. Il 30 è stato ritirato. */
 
 import { ANOMALIE_FINESTRA } from './finestra.js';
@@ -10,13 +11,13 @@ import { ANOMALIE_SCRITTE } from './scritte.js';
 import { ANOMALIE_STANZA } from './stanza.js';
 
 export const GRUPPI = [
-  { titolo: 'Il ritratto e i quadretti', voci: ANOMALIE_RITRATTO },
-  { titolo: 'Le porte', voci: ANOMALIE_PORTE },
-  { titolo: 'La finestra', voci: ANOMALIE_FINESTRA },
-  { titolo: 'Ore, date e scritte', voci: ANOMALIE_SCRITTE },
-  { titolo: 'Mobili e oggetti', voci: ANOMALIE_OGGETTI },
-  { titolo: 'La stanza', voci: ANOMALIE_STANZA },
-  { titolo: 'Qualcuno', voci: ANOMALIE_PRESENZE },
+  { id: 'ritratto', voci: ANOMALIE_RITRATTO },
+  { id: 'porte', voci: ANOMALIE_PORTE },
+  { id: 'finestra', voci: ANOMALIE_FINESTRA },
+  { id: 'scritte', voci: ANOMALIE_SCRITTE },
+  { id: 'oggetti', voci: ANOMALIE_OGGETTI },
+  { id: 'stanza', voci: ANOMALIE_STANZA },
+  { id: 'presenze', voci: ANOMALIE_PRESENZE },
 ];
 
 const tutte = GRUPPI.flatMap((gruppo) => gruppo.voci).sort((a, b) => a.numero - b.numero);

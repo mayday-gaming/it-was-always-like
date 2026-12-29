@@ -18,7 +18,6 @@ export const ANOMALIE_FINESTRA = [
   {
     numero: 14,
     id: 'finestra-murata',
-    nome: 'La finestra era murata',
     applica(stanza) {
       stanza.cavedio.children.forEach((m) => (m.visible = false));
       lastra(
@@ -36,7 +35,6 @@ export const ANOMALIE_FINESTRA = [
   {
     numero: 15,
     id: 'qualcuno-alla-finestra',
-    nome: 'C’era qualcuno fuori dalla finestra',
     applica(stanza) {
       const g = signora(stanza.finestra, 0.2, -0.42, 0);
       g.position.y = 0.13;
@@ -63,7 +61,6 @@ export const ANOMALIE_FINESTRA = [
   {
     numero: 16,
     id: 'lei-alla-finestra-di-fronte',
-    nome: 'Lei ti guardava dalla finestra di fronte',
     applica(stanza) {
       lastra(
         stanza.finestra,
@@ -115,7 +112,6 @@ export const ANOMALIE_FINESTRA = [
   {
     numero: 17,
     id: 'impronte-sul-vetro',
-    nome: 'Impronte di mani sul vetro',
     applica(stanza) {
       const m = new THREE.MeshBasicMaterial({
         map: condiviso('hand', () =>

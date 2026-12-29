@@ -4,7 +4,7 @@ import { apparecchia } from '../arredi/apparecchiatura.js';
 import { crisantemi } from '../arredi/fiori.js';
 import { ALTEZZA } from '../arredi/misure.js';
 import { TAPPETO_BLU } from '../arredi/tappeto.js';
-import { texturePiano } from '../arredi/tavolo.js';
+import { materialePiano } from '../arredi/tavolo.js';
 import { effetti } from '../audio/effetti.js';
 import { giocatore } from '../gioco/giocatore.js';
 import { sussulta } from '../gioco/spavento.js';
@@ -13,15 +13,15 @@ import { luceFinestra } from '../grafica/luci.js';
 import { cambiaTexture, NERO } from '../grafica/materiali.js';
 import { aggiornaOmbre, camera } from '../grafica/renderer.js';
 import { diretta } from '../grafica/riprese.js';
-import { condiviso, dipingi } from '../grafica/texture.js';
+import { dipingi } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
+import { testi } from '../lingue/lingua.js';
 import { caso, PI } from '../nucleo/matematica.js';
 
 export const ANOMALIE_OGGETTI = [
   {
     numero: 8,
     id: 'sedia-mancante',
-    nome: 'Mancava una sedia',
     applica(stanza) {
       stanza.sediaDiLei.visible = false;
       delete stanza.solidi.sediaDiLei;
@@ -30,7 +30,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 9,
     id: 'sedia-sul-soffitto',
-    nome: 'Una sedia stava sul soffitto',
     applica(stanza) {
       stanza.sediaLibera.position.set(1.1, ALTEZZA, -1.7);
       stanza.sediaLibera.rotation.set(PI, 0.5, 0);
@@ -40,7 +39,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 37,
     id: 'sedie-verso-di-te',
-    nome: 'Le sedie si giravano verso di te',
     intensa: true,
     applica(stanza) {
       const v = new THREE.Vector3(),
@@ -62,7 +60,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 45,
     id: 'tavola-per-due',
-    nome: 'La tavola era apparecchiata per due',
     intensa: true,
     applica(stanza) {
       apparecchia(gruppo(stanza.tavolo, 0, 0.7635, 0));
@@ -71,7 +68,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 10,
     id: 'televisore-acceso',
-    nome: 'Il televisore era acceso',
     applica(stanza) {
       const t = dipingi(96, 78, () => {}),
         g = t.g;
@@ -100,7 +96,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 32,
     id: 'televisore-in-diretta',
-    nome: 'Il televisore ti riprendeva. Non eri solo',
     intensa: true,
     applica(stanza) {
       luceFinestra.position.set(-2.1, 1.1, -3.1);
@@ -114,7 +109,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 19,
     id: 'colpi-nell-armadio',
-    nome: 'Qualcosa bussava nell’armadio',
     applica(stanza) {
       let t = 2,
         k = 0;
@@ -133,7 +127,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 20,
     id: 'telefono-squilla',
-    nome: 'Il telefono squillava',
     applica(stanza) {
       let t = 1.5,
         k = 0,
@@ -156,7 +149,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 23,
     id: 'tappeto-blu',
-    nome: 'Il tappeto era di un altro colore',
     applica(stanza) {
       cambiaTexture(stanza.tappeto, TAPPETO_BLU(), 1);
     },
@@ -164,7 +156,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 24,
     id: 'libri-neri',
-    nome: 'I libri erano tutti neri',
     applica(stanza) {
       stanza.libri.forEach((b) => (b.material = NERO));
     },
@@ -172,7 +163,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 27,
     id: 'fiori-appassiti',
-    nome: 'I fiori erano appassiti',
     applica(stanza) {
       stanza.fiori.visible = false;
       stanza.fiori = crisantemi(stanza.tavolo, true);
@@ -181,7 +171,6 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 54,
     id: 'cornetta-staccata',
-    nome: 'La cornetta era staccata e qualcuno respirava',
     intensa: true,
     applica(stanza) {
       stanza.cornetta.position.set(0.02, 0.035, 0.14);
@@ -200,18 +189,13 @@ export const ANOMALIE_OGGETTI = [
   {
     numero: 55,
     id: 'tavolo-vattene',
-    nome: 'Sul tavolo era inciso «vattene»',
     applica(stanza) {
-      stanza.piano.material = condiviso(
-        'piano-vattene',
-        () => new THREE.MeshStandardMaterial({ map: texturePiano('vattene'), roughness: 0.24 }),
-      );
+      stanza.piano.material = materialePiano(testi.scritte.vattene);
     },
   },
   {
     numero: 56,
     id: 'valigia-alla-porta',
-    nome: 'La valigia era pronta accanto alla porta',
     applica(stanza) {
       stanza.gruppo.add(stanza.valigia);
       stanza.valigia.position.set(0.92, 0.19, -4.2);

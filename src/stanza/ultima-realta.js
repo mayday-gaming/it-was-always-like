@@ -4,14 +4,8 @@ import { catalogo } from '../anomalie/catalogo.js';
 import { lastra } from '../grafica/forme.js';
 import { luceAmbiente, luceFinestra } from '../grafica/luci.js';
 import { luminoso } from '../grafica/materiali.js';
+import { testi } from '../lingue/lingua.js';
 import { eventi } from '../nucleo/eventi.js';
-
-const INVITI = [
-  [5, 'Siediti. Si raffredda.'],
-  [11, 'Abbiamo ricontrollato tutto, ogni volta.'],
-  [17, 'In questa stanza è cambiata una cosa sola.'],
-  [23, 'Tu.'],
-];
 
 export function preparaUltimaRealta(stanza) {
   /* luce del giorno sullo stesso muro di fronte */
@@ -30,11 +24,12 @@ export function preparaUltimaRealta(stanza) {
     oggetto.position.z += 0.02;
   }
 
+  const { inviti } = testi.voce;
   let secondi = 0;
   let prossimo = 0;
   stanza.animazioni.push((dt) => {
     secondi += dt;
-    if (prossimo < INVITI.length && secondi > INVITI[prossimo][0])
-      eventi.emetti('voce:sussurro', { testo: INVITI[prossimo++][1], secondi: 5 });
+    if (prossimo < inviti.length && secondi > inviti[prossimo][0])
+      eventi.emetti('voce:sussurro', { testo: inviti[prossimo++][1], secondi: 5 });
   });
 }

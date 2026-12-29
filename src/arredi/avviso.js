@@ -4,9 +4,11 @@ import { aggiungi, sfera } from '../grafica/forme.js';
 import { conTexture, materiale } from '../grafica/materiali.js';
 import { condiviso, dipingi, grana } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
+import { testi } from '../lingue/lingua.js';
 import { caso } from '../nucleo/matematica.js';
 
 export function textureAvviso(bad, lines) {
+  const parole = testi.scritte.avviso;
   return dipingi(600, 800, (g, w, h) => {
     const SE = (z) => `${z}px 'Special Elite','Courier New',monospace`,
       HA = (z) => `${z}px 'Homemade Apple',cursive`;
@@ -25,7 +27,7 @@ export function textureAvviso(bad, lines) {
     if (!lines) {
       g.fillStyle = '#2a2118';
       g.font = SE(23);
-      g.fillText('CONDOMINIO DI VIA DEL RITORNO, 8', w / 2, 74);
+      g.fillText(parole.intestazione, w / 2, 74);
       g.fillRect(60, 92, w - 120, 2);
       g.fillRect(60, 97, w - 120, 1);
     }
@@ -48,14 +50,14 @@ export function textureAvviso(bad, lines) {
       g.textAlign = 'center';
     };
     if (bad) {
-      for (let y = 0; y < 13; y++) bat('NON GIRARTI NON GIRARTI NON GIRARTI'.slice(y % 5), 150 + y * 40, 24, 38);
+      for (let y = 0; y < 13; y++) bat(parole.ossessione.slice(y % 5), 150 + y * 40, 24, 38);
       g.save();
       g.translate(w / 2, 430);
       g.rotate(-0.1);
       g.fillStyle = '#7a1610';
       g.font = HA(92);
-      g.fillText('non girarti', 0, 0);
-      g.fillText('non girarti', 2, 3);
+      g.fillText(parole.nonGirarti, 0, 0);
+      g.fillText(parole.nonGirarti, 2, 3);
       g.restore();
     } else if (lines) {
       g.fillStyle = '#241a22';
@@ -69,19 +71,12 @@ export function textureAvviso(bad, lines) {
         g.restore();
       });
     } else {
-      bat('A V V I S O', 168, 46);
+      bat(parole.titolo, 168, 46);
       g.fillRect(190, 182, 220, 3);
-      bat('Ai signori condomini.', 246, 27, 62);
-      [
-        'Qualora si notassero variazioni',
-        'nell’appartamento, si prega di',
-        'tornare IMMEDIATAMENTE alla porta',
-        'da cui si è entrati.',
-      ].forEach((t, i) => bat(t, 300 + i * 38, 27, 62));
-      ['Se nulla è variato, proseguire.', 'Non discutere con la signora.'].forEach((t, i) =>
-        bat(t, 484 + i * 42, 27, 62),
-      );
-      bat('L’Amministrazione', 620, 25, 300);
+      bat(parole.saluto, 246, 27, 62);
+      parole.regola.forEach((t, i) => bat(t, 300 + i * 38, 27, 62));
+      parole.altrimenti.forEach((t, i) => bat(t, 484 + i * 42, 27, 62));
+      bat(parole.firma, 620, 25, 300);
       g.strokeStyle = 'rgba(30,34,84,.85)';
       g.lineWidth = 2.6;
       g.beginPath();
@@ -104,9 +99,9 @@ export function textureAvviso(bad, lines) {
       g.stroke();
       g.textAlign = 'center';
       g.font = SE(21);
-      g.fillText('VISTO', 0, -8);
+      g.fillText(parole.timbro[0], 0, -8);
       g.font = SE(17);
-      g.fillText('8 NOV 1974', 0, 17);
+      g.fillText(parole.timbro[1], 0, 17);
       g.restore();
     }
     /* pieghe, umidità, bordi scuri */
@@ -158,7 +153,7 @@ export function montaAvviso(stanza) {
       B,
       G,
       conTexture(
-        condiviso('note', () => textureAvviso()),
+        condiviso('note-' + testi.codice, () => textureAvviso()),
         0.95,
       ),
       1.5,

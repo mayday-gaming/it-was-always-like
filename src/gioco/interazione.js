@@ -3,6 +3,7 @@
 import { MEZZA_PROFONDITA } from '../arredi/misure.js';
 import { effetti } from '../audio/effetti.js';
 import { soffio } from '../audio/sintesi.js';
+import { testi } from '../lingue/lingua.js';
 import { caso } from '../nucleo/matematica.js';
 import { stanza } from '../stanza/corrente.js';
 import { bottoneAzione, messaggi } from '../ui/hud.js';
@@ -26,7 +27,7 @@ export const qualcosaDaUsare = () => vicino !== NULLA;
 
 export function azzeraInterazione(livello) {
   dubbio = livello >= 3 && livello < ULTIMA_REALTA && caso() < 0.4 ? 1 : 0;
-  bottoneAzione.scrivi('Apri la porta');
+  bottoneAzione.scrivi(testi.azioni.apri);
 }
 
 export function dimenticaVicino() {
@@ -54,11 +55,11 @@ function cercaSedia() {
 export function cercaQualcosaDaUsare() {
   const ultima = partita.livello >= ULTIMA_REALTA;
   vicino = cercaPorta() || (ultima ? cercaSedia() : NULLA);
-  if (ultima) bottoneAzione.scrivi(vicino === SEDIA ? 'Siediti con lei' : 'Apri la porta');
+  if (ultima) bottoneAzione.scrivi(vicino === SEDIA ? testi.azioni.siediti : testi.azioni.apri);
   bottoneAzione.mostra(vicino !== NULLA);
   if (vicino === NULLA && dubbio === 2) {
     dubbio = 1;
-    bottoneAzione.scrivi('Apri la porta');
+    bottoneAzione.scrivi(testi.azioni.apri);
   }
 }
 
@@ -70,13 +71,13 @@ export function usa(cosa = vicino) {
   }
   if (dubbio === 1) {
     dubbio = 2;
-    bottoneAzione.scrivi('Sei sicuro?');
-    effetti.sussurro('sei sicuro');
+    bottoneAzione.scrivi(testi.azioni.sicuro);
+    effetti.sussurro(testi.azioni.sicuroSussurrato);
     return;
   }
   if (partita.livello >= ULTIMA_REALTA && cosa === INDIETRO) {
     soffio(300, 0.1, 0.5);
-    messaggi.mostra('Chiusa. Ormai si va solo avanti.');
+    messaggi.mostra(testi.azioni.chiusa);
     return;
   }
   macchina.vai('uscita', { verso: cosa });

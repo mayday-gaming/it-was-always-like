@@ -56,11 +56,18 @@ stendiGrana();
 const fontPronti = Promise.all(FONT.map((font) => document.fonts.load(font, 'è'))).catch(() => {});
 await Promise.race([fontPronti, new Promise((ok) => setTimeout(ok, ATTESA_MASSIMA_FONT))]);
 
+/** La stanza che gira dietro al titolo. Chi ha già finito il gioco trova qualcuno a tavola. */
+function stanzaDelTitolo() {
+  entraNellaStanza(null);
+  if (archivio.vittorie) catalogo.applica('lei-a-tavola', stanza);
+}
+
+/* si cambia lingua solo dal titolo: le scritte sulle pareti vanno ridipinte */
+eventi.su('lingua', stanzaDelTitolo);
+
 quandoPronto((dati) => {
   macchina.vai('titolo');
-  entraNellaStanza(null);
-  /* chi ha già finito il gioco trova qualcuno a tavola */
-  if (archivio.vittorie) catalogo.applica('lei-a-tavola', stanza);
+  stanzaDelTitolo();
   invitaAEntrare();
   ripristina(dati);
   avviaCiclo();

@@ -2,25 +2,26 @@
 
 import { camera } from '../grafica/renderer.js';
 import { THREE } from '../grafica/three.js';
+import { testi } from '../lingue/lingua.js';
 import { caso } from '../nucleo/matematica.js';
 import { giocatore } from './giocatore.js';
 
 /* cosa guardi davvero, e quante volte: queste frasi sono vere */
 const BERSAGLI = [
-  ['l’orologio', -1.65, 1.8, -4.45],
-  ['il calendario', 1.6, 1.75, -4.47],
-  ['l’avviso', -1.5, 1.62, 4.47],
-  ['il quadro', 2.97, 1.83, 0.15],
-  ['la finestra', -2.97, 1.7, -0.6],
-  ['l’armadio', 2.4, 1.3, -3.1],
-  ['il cappotto', 1.9, 1.2, 4.2],
-  ['il televisore', -2.6, 0.87, -3.1],
-  ['la valigia', 2.7, 2.42, -3.4],
-  ['il telefono', 2.76, 0.85, 2.6],
-  ['il tavolo', -0.93, 0.76, -0.3],
-  ['la foto degli sposi', 2.97, 1.72, -1.02],
-  ['lo specchio', 2.42, 1.5, -2.735],
-].map((a) => ({ n: a[0], id: a[0].split(/[ ’]/).pop(), p: new THREE.Vector3(a[1], a[2], a[3]) }));
+  ['orologio', -1.65, 1.8, -4.45],
+  ['calendario', 1.6, 1.75, -4.47],
+  ['avviso', -1.5, 1.62, 4.47],
+  ['quadro', 2.97, 1.83, 0.15],
+  ['finestra', -2.97, 1.7, -0.6],
+  ['armadio', 2.4, 1.3, -3.1],
+  ['cappotto', 1.9, 1.2, 4.2],
+  ['televisore', -2.6, 0.87, -3.1],
+  ['valigia', 2.7, 2.42, -3.4],
+  ['telefono', 2.76, 0.85, 2.6],
+  ['tavolo', -0.93, 0.76, -0.3],
+  ['sposi', 2.97, 1.72, -1.02],
+  ['specchio', 2.42, 1.5, -2.735],
+].map(([id, x, y, z]) => ({ id, p: new THREE.Vector3(x, y, z) }));
 
 export let secondiFermo = 0,
   voltate = 0,
@@ -32,8 +33,6 @@ export let secondiFermo = 0,
 
 const direzione = new THREE.Vector3(),
   versoOggetto = new THREE.Vector3();
-
-const NUMERI = ['zero', 'una', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'];
 
 export function azzeraSguardo() {
   BERSAGLI.forEach((g) => {
@@ -88,19 +87,20 @@ function misuraFissita(dt) {
 export const oggettoFissato = (secondi) => BERSAGLI.find((g) => g.fisso >= secondi)?.id;
 
 export function osservazioneVera() {
-  if (secondiFermo > 7) return `Sei fermo da ${Math.round(secondiFermo)} secondi. Lei li conta.`;
-  const g = BERSAGLI.slice().sort((a, b) => b.v - a.v)[0];
-  if (g.v >= 3) return `Hai guardato ${g.n} ${NUMERI[Math.min(g.v, 10)]} volte. Cosa ti aspetti di trovare?`;
-  if (voltate >= 3) return `Ti sei voltato ${NUMERI[Math.min(voltate, 10)]} volte. Non c’è nessuno. Quasi sempre.`;
-  const l = BERSAGLI.slice().sort((a, b) => b.t - a.t)[0];
-  if (l.t > 6) return `Smettila di fissare ${l.n}.`;
-  if (secondiNellaStanza > 45) return 'Ci stai mettendo più dell’altra volta.';
+  const { osservazioni: frasi, oggetti } = testi;
+  const quante = (n) => frasi.numeri[Math.min(n, 10)];
+  if (secondiFermo > 7) return frasi.fermo(Math.round(secondiFermo));
+  const rivisto = BERSAGLI.slice().sort((a, b) => b.v - a.v)[0];
+  if (rivisto.v >= 3) return frasi.guardato(oggetti[rivisto.id], quante(rivisto.v));
+  if (voltate >= 3) return frasi.voltato(quante(voltate));
+  const fissato = BERSAGLI.slice().sort((a, b) => b.t - a.t)[0];
+  if (fissato.t > 6) return frasi.fissi(oggetti[fissato.id]);
+  if (secondiNellaStanza > 45) return frasi.lento;
   return '';
 }
 
-export const cosaHaiSaltato = () => {
-  const l = BERSAGLI.filter((g) => g.t < 0.25);
-  return l.length
-    ? `Non hai guardato ${l[(caso() * l.length) | 0].n}.`
-    : 'Hai guardato tutto. E allora perché non sei sicuro?';
-};
+export function cosaHaiSaltato() {
+  const saltati = BERSAGLI.filter((g) => g.t < 0.25);
+  if (!saltati.length) return testi.osservazioni.tutto;
+  return testi.osservazioni.saltato(testi.oggetti[saltati[(caso() * saltati.length) | 0].id]);
+}

@@ -1,6 +1,7 @@
 /* La voce: quando parla, quando mente e quando dice il vero. */
 
 import { effetti } from '../audio/effetti.js';
+import { testi } from '../lingue/lingua.js';
 import { eventi } from '../nucleo/eventi.js';
 import { caso } from '../nucleo/matematica.js';
 import { messaggi, voceNelBuio } from '../ui/hud.js';
@@ -8,16 +9,6 @@ import { partita } from './partita.js';
 import { ULTIMA_REALTA } from './regole.js';
 import { aggiornaRicordi, azzeraRicordi } from './ricordi.js';
 import { cosaHaiSaltato, osservazioneVera } from './sguardo.js';
-import {
-  ARRIVI,
-  BUGIE,
-  DOMANDE,
-  DOPO_UN_ERRORE,
-  SE_RISPONDI_BENE,
-  SE_RISPONDI_MALE,
-  SENZA_RISPOSTA,
-  ULTIMA_DOMANDA,
-} from './testi.js';
 
 const REALTA_CON_DOMANDA = [3, 5, 7];
 
@@ -35,6 +26,11 @@ export function sussurraInStanza(testo, secondi) {
 }
 
 eventi.su('voce:sussurro', ({ testo, secondi }) => sussurraInStanza(testo, secondi));
+
+eventi.su('lingua', () => {
+  bugie = [];
+  domande = [];
+});
 
 /** Frase al centro dello schermo nero. */
 export function parlaNelBuio(testo) {
@@ -56,7 +52,7 @@ export function aggiornaVoce(dt, livello) {
   attesa -= dt;
   if (attesa >= 0) return;
   attesa = 22 + caso() * 14;
-  if (!bugie.length) bugie = mescolate(BUGIE);
+  if (!bugie.length) bugie = mescolate(testi.voce.bugie);
   const verita = caso() < 0.7 && osservazioneVera();
   sussurraInStanza(verita || bugie.pop(), 5);
 }
@@ -64,25 +60,30 @@ export function aggiornaVoce(dt, livello) {
 /** Cosa succede nel buio dopo una scelta: una frase, una domanda o niente. */
 export function commentaScelta(giusta, livello) {
   if (livello >= ULTIMA_REALTA) return {};
-  if (!giusta) return { frase: caso() < 0.4 ? cosaHaiSaltato() : DOPO_UN_ERRORE[errori++ % DOPO_UN_ERRORE.length] };
+  if (!giusta)
+    return {
+      frase: caso() < 0.4 ? cosaHaiSaltato() : testi.voce.dopoUnErrore[errori++ % testi.voce.dopoUnErrore.length],
+    };
   const prossima = livello + 1;
   if (!partita.raggiunte.has(prossima)) {
     partita.raggiunte.add(prossima);
-    return REALTA_CON_DOMANDA.includes(prossima) ? { domanda: scegliDomanda(prossima) } : { frase: ARRIVI[prossima] };
+    return REALTA_CON_DOMANDA.includes(prossima)
+      ? { domanda: scegliDomanda(prossima) }
+      : { frase: testi.voce.arrivi[prossima] };
   }
-  if (caso() < 0.35) return { frase: prossima > 2 && caso() < 0.4 ? 'Sbagliato.' : cosaHaiSaltato() };
+  if (caso() < 0.35) return { frase: prossima > 2 && caso() < 0.4 ? testi.voce.sbagliato : cosaHaiSaltato() };
   return {};
 }
 
 function scegliDomanda(livello) {
-  if (livello === ULTIMA_REALTA - 1) return ULTIMA_DOMANDA;
-  if (!domande.length) domande = mescolate(DOMANDE);
+  if (livello === ULTIMA_REALTA - 1) return testi.voce.ultimaDomanda;
+  if (!domande.length) domande = mescolate(testi.voce.domande);
   return domande.pop();
 }
 
 /** Qualunque risposta è sbagliata. */
 export function replicaA(domanda, scelta) {
-  if (domanda.giusta === null) return SENZA_RISPOSTA;
-  const repliche = scelta === domanda.giusta ? SE_RISPONDI_BENE : SE_RISPONDI_MALE;
+  if (domanda.giusta === null) return testi.voce.senzaRisposta;
+  const repliche = scelta === domanda.giusta ? testi.voce.seRispondiBene : testi.voce.seRispondiMale;
   return repliche[(caso() * repliche.length) | 0];
 }

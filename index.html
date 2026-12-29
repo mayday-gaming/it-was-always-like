@@ -75,7 +75,6 @@
 <link rel="modulepreload" href="src/gioco/scelta.js">
 <link rel="modulepreload" href="src/gioco/sguardo.js">
 <link rel="modulepreload" href="src/gioco/spavento.js">
-<link rel="modulepreload" href="src/gioco/testi.js">
 <link rel="modulepreload" href="src/gioco/voce.js">
 <link rel="modulepreload" href="src/grafica/forme.js">
 <link rel="modulepreload" href="src/grafica/fotografia.js">
@@ -88,6 +87,9 @@
 <link rel="modulepreload" href="src/grafica/tessuti.js">
 <link rel="modulepreload" href="src/grafica/texture.js">
 <link rel="modulepreload" href="src/grafica/three.js">
+<link rel="modulepreload" href="src/lingue/en.js">
+<link rel="modulepreload" href="src/lingue/it.js">
+<link rel="modulepreload" href="src/lingue/lingua.js">
 <link rel="modulepreload" href="src/nucleo/archivio.js">
 <link rel="modulepreload" href="src/nucleo/dom.js">
 <link rel="modulepreload" href="src/nucleo/eventi.js">
@@ -123,15 +125,15 @@
 <link rel="stylesheet" href="stili/gioco.css">
 </head>
 <body>
-<canvas id="c" aria-label="Vista in prima persona della stanza"></canvas>
+<canvas id="c" data-etichetta="pagina.scena"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="graffio" x="-5%" y="-10%" width="110%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".045 .09" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
 <div id="grain"></div>
 <div id="vig"></div>
 <div id="dot"></div>
 <div id="msg" role="status"></div>
 <div id="stick" hidden><i></i></div>
-<button id="act" class="go" hidden>Apri la porta</button>
-<button id="menuB" hidden>Menu</button>
+<button id="act" class="go" hidden data-testo="azioni.apri"></button>
+<button id="menuB" hidden data-testo="pagina.menu"></button>
 <div id="fade"></div>
 <div id="voice" role="status"></div>
 <div id="ask" hidden><p id="askQ"></p><button id="a0"></button><button id="a1"></button><button id="a2"></button></div>
@@ -139,28 +141,28 @@
 <section id="home" class="scr"><div>
 <h1 lang="en">It was always <br>like this</h1>
 <ul id="rules">
-<li>Una stanza che si ripete. Imparala.</li>
-<li>Qualcosa è cambiato? Torna da dove sei entrato.</li>
-<li>È tutto uguale? Esci dalla porta in fondo.</li>
-<li>Otto volte giuste, di fila. Oppure da capo.</li>
-<li>Lei ti parla. A volte mente. A volte no.</li>
+<li data-testo="pagina.regole.0"></li>
+<li data-testo="pagina.regole.1"></li>
+<li data-testo="pagina.regole.2"></li>
+<li data-testo="pagina.regole.3"></li>
+<li data-testo="pagina.regole.4"></li>
 </ul>
-<div class="lato"><div class="row"><button id="start" class="go" disabled>Carico la stanza…</button><button id="regB">Registro</button></div>
+<div class="lato"><div class="row"><button id="start" class="go" disabled data-testo="pagina.carico"></button><button id="regB" data-testo="pagina.registro"></button><button id="lang" data-testo="pagina.altraLingua"></button></div>
 <div class="dim" id="how"></div>
-<p class="dim">Contiene temi disturbanti: manipolazione, sentirsi osservati, dubitare della propria memoria.</p></div>
+<p class="dim" data-testo="pagina.avvertenza"></p></div>
 </div></section>
 
 <section id="menu" class="scr" hidden><div>
-<h2>Pausa</h2>
+<h2 data-testo="pagina.pausa"></h2>
 <div class="due"><div>
-<label for="sens">Sensibilità dello sguardo<input id="sens" type="range" min="4" max="20" value="10"></label>
-<label for="vm">Musica<input id="vm" type="range" min="0" max="100" value="80"></label>
-<label for="vf">Effetti e voce<input id="vf" type="range" min="0" max="100" value="90"></label>
-</div><div class="row"><button id="res" class="go">Riprendi</button><button id="snd">Audio: acceso</button><button id="reg2">Registro delle anomalie</button><button id="full" hidden>Schermo intero</button><button id="rest">Ricomincia da zero</button></div></div>
+<label for="sens"><span data-testo="pagina.sensibilita"></span><input id="sens" type="range" min="4" max="20" value="10"></label>
+<label for="vm"><span data-testo="pagina.musica"></span><input id="vm" type="range" min="0" max="100" value="80"></label>
+<label for="vf"><span data-testo="pagina.effetti"></span><input id="vf" type="range" min="0" max="100" value="90"></label>
+</div><div class="row"><button id="res" class="go" data-testo="pagina.riprendi"></button><button id="snd"></button><button id="reg2" data-testo="pagina.registroAnomalie"></button><button id="full" hidden></button><button id="rest" data-testo="pagina.ricomincia"></button></div></div>
 </div></section>
 
 <section id="reg" class="scr" hidden><div>
-<header><h2>Registro</h2><button id="regX" class="go">Chiudi</button></header>
+<header><h2 data-testo="pagina.registro"></h2><button id="regX" class="go" data-testo="pagina.chiudi"></button></header>
 <p id="cnt"></p>
 <div id="bar" aria-hidden="true"><i></i></div>
 <p id="miss" class="dim"></p>
@@ -168,11 +170,11 @@
 </div></section>
 
 <section id="end" class="scr" hidden><div>
-<h2 id="endT">Sei uscito</h2>
+<h2 id="endT"></h2>
 <p id="stats"></p>
 <p id="left"></p>
 <p id="fin"></p>
-<div class="row"><button id="again" class="go">Gioca ancora</button><button id="reg3">Registro</button></div>
+<div class="row"><button id="again" class="go"></button><button id="reg3" data-testo="pagina.registro"></button></div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

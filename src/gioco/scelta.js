@@ -2,6 +2,7 @@
 
 import { Estrattore } from '../anomalie/estrattore.js';
 import { effetti } from '../audio/effetti.js';
+import { testi } from '../lingue/lingua.js';
 import { archivio } from '../nucleo/archivio.js';
 import { eventi } from '../nucleo/eventi.js';
 import { apriStanza } from '../stanza/corrente.js';
@@ -35,12 +36,12 @@ export function risolviScelta(verso) {
   if (sceltaGiusta(verso)) {
     if (cera && archivio.segnaTrovata(partita.anomalia)) partita.nuove++;
     partita.livello++;
-    if (partita.livello === ULTIMA_REALTA) messaggio = 'Realtà 8. È mattina.';
+    if (partita.livello === ULTIMA_REALTA) messaggio = testi.messaggi.mattina;
   } else {
     partita.errori++;
     partita.livello = 0;
     if (cera) archivio.segnaSvista();
-    messaggio = cera ? 'Qualcosa era cambiato. Realtà 0.' : 'Era tutto uguale. Realtà 0.';
+    messaggio = cera ? testi.messaggi.eraCambiato : testi.messaggi.eraUguale;
     effetti.errore();
   }
   entraNellaStanza(estrattore.estrai(partita.livello));
