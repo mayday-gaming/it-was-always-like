@@ -13,8 +13,8 @@ function tessiParquet() {
     bump = document.createElement('canvas'),
     ruv = document.createElement('canvas');
   for (const c of [bump, ruv]) c.width = c.height = 1024;
-  const b = bump.getContext('2d'),
-    u = ruv.getContext('2d');
+  const b = bump.getContext('2d', { willReadFrequently: true }),
+    u = ruv.getContext('2d', { willReadFrequently: true });
   b.fillStyle = '#000';
   b.fillRect(0, 0, 1024, 1024);
   u.fillStyle = '#fff';
@@ -123,7 +123,9 @@ function tessiParquet() {
     t.anisotropy = 8;
     return t;
   };
-  return { disegno, rilievo: ripeti(bump), lucidita: ripeti(ruv) };
+  const [rilievo, lucidita] = [bump, ruv].map(ripeti);
+  disegno.compagne = [rilievo, lucidita];
+  return { disegno, rilievo, lucidita };
 }
 
 const parquet = tessiParquet();

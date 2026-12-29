@@ -15,6 +15,7 @@ import { azzeraOrologio } from './gioco/orologio.js';
 import { entraNellaStanza } from './gioco/scelta.js';
 import { azzeraSguardo } from './gioco/sguardo.js';
 import { azzeraVoce } from './gioco/voce.js';
+import { preparaRecupero } from './grafica/recupero.js';
 import { archivio } from './nucleo/archivio.js';
 import { eventi } from './nucleo/eventi.js';
 import { quandoPronto, ripristina } from './ripristino.js';
@@ -61,6 +62,8 @@ function stanzaDelTitolo() {
   entraNellaStanza(null);
   if (archivio.vittorie) catalogo.applica('lei-a-tavola', stanza);
 }
+
+preparaRecupero();
 
 /* si cambia lingua solo dal titolo: le scritte sulle pareti vanno ridipinte */
 eventi.su('lingua', stanzaDelTitolo);

@@ -16,7 +16,7 @@ const textureRadica = () =>
     const q = document.createElement('canvas');
     q.width = 256;
     q.height = h;
-    const c = q.getContext('2d');
+    const c = q.getContext('2d', { willReadFrequently: true });
     c.fillStyle = '#6d3c1f';
     c.fillRect(0, 0, 256, h);
     const nd = [

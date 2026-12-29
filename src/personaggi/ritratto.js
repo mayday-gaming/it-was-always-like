@@ -9,6 +9,9 @@ import { signora } from './signora.js';
 /* il quadro è una fotografia di lei */
 let studio = null;
 
+/** Bersagli in uso, con l'ultima posa: vanno rifatti se la scheda grafica li perde. */
+const pose = new Map();
+
 export function posa(rt, mode, mira) {
   if (!studio) {
     const sc = new THREE.Scene();
@@ -77,11 +80,17 @@ export function posa(rt, mode, mira) {
   g.updateMatrixWorld(true);
   g.guarda(mira || c.position);
   disegnaSu(rt, sc, c);
+  pose.set(rt, [mode, mira]);
+}
+
+export function rifaiIRitratti() {
+  for (const [rt, [mode, mira]] of [...pose]) posa(rt, mode, mira);
 }
 
 export const nuovoBersaglio = () => {
   const t = new THREE.WebGLRenderTarget(420, 560);
   t.texture.encoding = THREE.sRGBEncoding;
+  t.addEventListener('dispose', () => pose.delete(t));
   return t;
 };
 

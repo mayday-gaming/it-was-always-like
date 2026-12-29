@@ -38,7 +38,7 @@ export function scatta(w, h, fov, pos, mira, monta, fondo, luce = 1.15) {
   const cv = document.createElement('canvas');
   cv.width = w;
   cv.height = h;
-  const g = cv.getContext('2d'),
+  const g = cv.getContext('2d', { willReadFrequently: true }),
     I = g.createImageData(w, h);
   for (let y = 0; y < h; y++) I.data.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
   for (let i = 3; i < I.data.length; i += 4) I.data[i] = 255;
@@ -48,7 +48,7 @@ export function scatta(w, h, fov, pos, mira, monta, fondo, luce = 1.15) {
 
 /* viraggio seppia, con grana e alte luci bruciate */
 export function seppia(cv, ch = 1.12) {
-  const g = cv.getContext('2d'),
+  const g = cv.getContext('2d', { willReadFrequently: true }),
     I = g.getImageData(0, 0, cv.width, cv.height),
     d = I.data;
   for (let i = 0; i < d.length; i += 4) {

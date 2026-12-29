@@ -380,7 +380,7 @@ export function fotoDegliSposi(g) {
   const foto = document.createElement('canvas');
   foto.width = LARGA * 2;
   foto.height = ALTA * 2;
-  const f = foto.getContext('2d');
+  const f = foto.getContext('2d', { willReadFrequently: true });
   f.drawImage(scatto, 0, 0);
   seppia(foto, 1.02);
   g.save();

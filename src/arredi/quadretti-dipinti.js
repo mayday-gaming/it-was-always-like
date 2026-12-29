@@ -185,7 +185,7 @@ export const textureQuadretti = () =>
           },
           0xffffff,
         ),
-        q = cv.getContext('2d'),
+        q = cv.getContext('2d', { willReadFrequently: true }),
         I = q.getImageData(0, 0, 512, 680),
         d = I.data;
       for (let i = 0; i < d.length; i += 4) {
@@ -342,7 +342,7 @@ export const textureQuadretti = () =>
           ),
         );
       });
-      g.setTransform(1, 0, 0, 1, (3 % 4) * CW, 0);
+      g.setTransform(g.scala, 0, 0, g.scala, (3 % 4) * CW * g.scala, 0);
       fine(0.8);
     });
     /* 4: falena sotto vetro */
@@ -589,7 +589,7 @@ export const textureQuadretti = () =>
           0xffffff,
           1.6,
         ),
-        q = cv.getContext('2d'),
+        q = cv.getContext('2d', { willReadFrequently: true }),
         I = q.getImageData(0, 0, 512, 680),
         d = I.data;
       for (let i = 0; i < d.length; i += 4) {
