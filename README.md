@@ -309,6 +309,14 @@ Write a dictionary with the same keys and add it to `DIZIONARI` in `src/lingue/l
 
 After adding, removing or moving a module, run `npm run precarica`.
 
+### Release a version
+
+1. Write what changed in `CHANGELOG.md`, under `## [Unreleased]`, and commit it.
+2. Run `npm version patch`, `minor` or `major`.
+3. Push with `git push --follow-tags`.
+
+The second step raises the number everywhere (`package.json`, the game's menus, this page, the changelog), runs the checks, commits and tags. A test fails if the numbers ever disagree.
+
 ## Tests and debugging
 
 The tests in `test/` cover the state machine, the event bus, the maths and the dictionaries: same keys, no empty lines, a name for every anomaly. They do not draw anything, so check graphics by eye.

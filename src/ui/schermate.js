@@ -19,6 +19,7 @@ import { cambiaLingua, testi } from '../lingue/lingua.js';
 import { archivio } from '../nucleo/archivio.js';
 import { $ } from '../nucleo/dom.js';
 import { eventi } from '../nucleo/eventi.js';
+import { VERSIONE } from '../versione.js';
 import { comandi } from './comandi.js';
 import { bloccaPuntatore, conMouse, rilasciaPuntatore } from './puntatore.js';
 import { apriRegistro, chiudiRegistro } from './registro.js';
@@ -83,6 +84,7 @@ function scriviEtichette() {
 }
 
 export function preparaSchermate() {
+  for (const riga of document.querySelectorAll('.versione')) riga.textContent = `v${VERSIONE}`;
   scriviEtichette();
   eventi.su('lingua', scriviEtichette);
   $('lang').onclick = cambiaLingua;

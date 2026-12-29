@@ -15,6 +15,7 @@
     "start": "node strumenti/servi.mjs",
     "test": "node --test",
     "precarica": "node strumenti/precarica.mjs",
-    "verifica": "node strumenti/precarica.mjs --controlla && node --test"
+    "verifica": "node strumenti/precarica.mjs --controlla && node --test",
+    "version": "node strumenti/versione.mjs && npm run verifica && git add src/versione.js README.md CHANGELOG.md"
   }
 }

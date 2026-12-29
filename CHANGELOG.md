@@ -2,6 +2,8 @@
 
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-12-29
 
 First stable release.
@@ -16,6 +18,7 @@ First stable release.
 - Adaptive music and sound effects, all synthesised in the browser, with a sound hit when a face changes.
 - Italian and English, chosen from the browser, from the title screen or with `?lang=`.
 - Touch, mouse and keyboard controls, with layouts for phones and desktops.
+- The version number, on the title screen and in the pause menu.
 - Tests, a dev server with no dependencies and a check on every push.
 
 ### Fixed
