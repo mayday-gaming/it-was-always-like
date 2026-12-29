@@ -32,7 +32,7 @@ export function materialeSpecchio() {
       'uniform mat4 m;varying vec4 p;varying vec2 q;void main(){q=uv;p=m*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 
     fragmentShader:
-      'uniform sampler2D t;uniform float k;varying vec4 p;varying vec2 q;void main(){vec2 o=vec2(sin(q.y*19.+q.x*3.)*.0016+sin(q.y*53.)*.0005,cos(q.x*11.+q.y*7.)*.0014);vec2 e=q*2.-1.;float b=max(smoothstep(.9,.93,abs(e.x)),smoothstep(.972,.981,abs(e.y)));vec2 s=p.xy/p.w+o+b*vec2(sign(e.x)*.013,0.);vec3 c=texture2D(t,s).rgb;vec3 d=(texture2D(t,s+vec2(.0034,.001)).rgb+texture2D(t,s-vec2(.0034,.001)).rgb+texture2D(t,s+vec2(0.,.004)).rgb)/3.;c=mix(c,d,.45);float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g),.24)*vec3(.8,.87,.76);c+=vec3(.012,.016,.012)+b*.035;float f=dot(e*vec2(.8,.72),e*vec2(.8,.72));c*=1.-.42*f*f;gl_FragColor=vec4(c*k,1.);}',
+      'uniform sampler2D t;uniform float k;varying vec4 p;varying vec2 q;void main(){vec2 o=vec2(sin(q.y*19.+q.x*3.)*.0016+sin(q.y*53.)*.0005,cos(q.x*11.+q.y*7.)*.0014);vec2 e=q*2.-1.;float b=max(smoothstep(.9,.93,abs(e.x)),smoothstep(.972,.981,abs(e.y)));vec2 s=p.xy/p.w+o+b*vec2(sign(e.x)*.013,0.);vec3 c=texture2D(t,s).rgb;vec3 d=(texture2D(t,s+vec2(.0034,.001)).rgb+texture2D(t,s-vec2(.0034,.001)).rgb+texture2D(t,s+vec2(0.,.004)).rgb)/3.;c=mix(c,d,.18);float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g),.12)*vec3(.92,.96,.86);c+=vec3(.012,.016,.012)+b*.035;float f=dot(e*vec2(.8,.72),e*vec2(.8,.72));c*=1.-.42*f*f;gl_FragColor=vec4(c*k,1.);}',
   }));
 }
 
@@ -55,7 +55,7 @@ export function specchio(stanza) {
   if (!vis) return;
   if (riflesso && fotogramma++ & 1 && schermoTattile) return;
   const sz = renderer.getDrawingBufferSize(new THREE.Vector2()),
-    q = schermoTattile ? 0.5 : 0.7,
+    q = schermoTattile ? 0.65 : 1,
     w = Math.max(64, (sz.x * q) | 0),
     h = Math.max(64, (sz.y * q) | 0);
   if (!riflesso) {
@@ -90,7 +90,7 @@ export function specchio(stanza) {
   E0[6] = mk.y;
   E0[10] = mk.z + 1 - 0.003;
   E0[14] = mk.w;
-  vetro.uniforms.k.value = renderer.toneMappingExposure * 1.4;
+  vetro.uniforms.k.value = renderer.toneMappingExposure * 1.75;
   vetro.uniforms.t.value = riflesso.texture;
   o.visible = false;
   disegnaSu(riflesso, scena, cameraRiflessa);

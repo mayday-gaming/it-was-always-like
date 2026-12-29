@@ -23,6 +23,8 @@ export class Stanza {
     this.solidi = ingombri();
     /* funzioni (dt) => void eseguite a ogni fotogramma mentre si esplora */
     this.animazioni = [];
+    /* chi respira: va avanti sempre, tranne in pausa */
+    this.vivi = [];
     /* riprese in diretta: devono andare anche quando si è seduti a tavola */
     this.riprese = [];
     /* render target da liberare con la stanza */
@@ -45,6 +47,10 @@ export class Stanza {
     for (const passo of this.animazioni) passo(dt);
   }
 
+  respira(dt) {
+    for (const vivo of this.vivi) vivo(dt);
+  }
+
   urta(x, z, raggio = 0.24) {
     return Object.values(this.solidi).some(
       ([x0, x1, z0, z1]) => x > x0 - raggio && x < x1 + raggio && z > z0 - raggio && z < z1 + raggio,
@@ -55,6 +61,7 @@ export class Stanza {
     this.bersagli.forEach((bersaglio) => bersaglio.dispose());
     scena.remove(this.gruppo);
     this.gruppo.traverse((o) => {
+      if (o.isSkinnedMesh) o.skeleton.dispose();
       if (o.geometry && !o.geometry.userData.fisso) o.geometry.dispose();
     });
   }

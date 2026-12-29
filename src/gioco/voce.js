@@ -6,6 +6,7 @@ import { caso } from '../nucleo/matematica.js';
 import { messaggi, voceNelBuio } from '../ui/hud.js';
 import { partita } from './partita.js';
 import { ULTIMA_REALTA } from './regole.js';
+import { aggiornaRicordi, azzeraRicordi } from './ricordi.js';
 import { cosaHaiSaltato, osservazioneVera } from './sguardo.js';
 import {
   ARRIVI,
@@ -43,9 +44,14 @@ export function parlaNelBuio(testo) {
 
 export function azzeraVoce() {
   attesa = 7 + caso() * 8;
+  azzeraRicordi();
 }
 
 export function aggiornaVoce(dt, livello) {
+  if (aggiornaRicordi(dt, livello)) {
+    attesa = 22 + caso() * 10;
+    return;
+  }
   if (livello < 2 || livello >= ULTIMA_REALTA) return;
   attesa -= dt;
   if (attesa >= 0) return;

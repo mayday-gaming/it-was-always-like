@@ -6,19 +6,20 @@ import { dipingi, grana } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
 import { caso, PI } from '../nucleo/matematica.js';
 import { figura } from '../personaggi/figura.js';
-import { mano, signora } from '../personaggi/signora.js';
+import { signora } from '../personaggi/signora.js';
 import { crisantemi } from './fiori.js';
+import { fotoDegliSposi } from './foto-sposi.js';
 import { sedia } from './sedia.js';
 
 /** Centro dei volti da mettere fuori fuoco nella foto di famiglia, in pixel dello scatto. */
 const VOLTI_MOSSI = [
-  [122, 88],
-  [203, 73],
+  [90, 133],
+  [204, 119],
 ];
 
 /** Strascica un volto come in una posa lunga: resta una macchia chiara con dentro qualcosa. */
 function voltoMosso(g, scatto, x, y) {
-  const raggio = 25;
+  const raggio = 22;
   for (let i = 0; i < 26; i++) {
     const dx = Math.sin(i * 0.9) * 11 + (caso() - 0.5) * 5;
     const dy = (caso() - 0.5) * 7;
@@ -567,77 +568,7 @@ export const textureQuadretti = () =>
     });
     /* 6: gli sposi. Lui è stato ritagliato, la mano no */
     cel(6, () => {
-      const cv = seppia(
-        scatta(
-          400,
-          520,
-          26,
-          [0.12, 1.36, 3.05],
-          [0.12, 1.22, 0],
-          (sc, c) => {
-            fond(sc);
-            const l = signora(sc, -0.16, 0, 0.12);
-            l.stoffa.color.copy(colore(0xd9d2c0));
-            l.guarda(c.position);
-            const v = new THREE.Mesh(
-              new THREE.SphereGeometry(0.2, 28, 18, 0, 2 * PI, 0, PI * 0.62),
-              new THREE.MeshStandardMaterial({
-                color: 0xe8e2d2,
-                transparent: true,
-                opacity: 0.42,
-                side: 2,
-                roughness: 1,
-              }),
-            );
-            v.position.set(-0.16, 1.62, -0.06);
-            v.scale.set(0.95, 1.5, 0.85);
-            sc.add(v);
-            figura(sc, 0.36, -0.1, -0.1, 1.0);
-            mano(sc, -0.03, 1.43, 0.075, -0.35, 1.25, 1.25);
-          },
-          0x8a7d64,
-        ),
-      );
-      g.drawImage(cv, 56, 56, 400, 520);
-      const T1 = [
-        [258, 64],
-        [330, 57],
-        [384, 60],
-        [392, 140],
-        [372, 196],
-        [424, 236],
-        [452, 330],
-        [456, 576],
-        [262, 576],
-        [272, 470],
-        [282, 392],
-        [270, 322],
-        [268, 250],
-        [288, 214],
-        [262, 168],
-        [254, 118],
-      ];
-      g.save();
-      g.shadowColor = 'rgba(30,16,4,.8)';
-      g.shadowBlur = 7;
-      g.shadowOffsetX = -3;
-      g.shadowOffsetY = 3;
-      g.fillStyle = '#b7a57c';
-      g.beginPath();
-      T1.forEach((e, i) => {
-        const n = T1[(i + 1) % T1.length];
-        for (let t = 0; t < 4; t++) {
-          const X = e[0] + ((n[0] - e[0]) * t) / 4 + caso() * 5 - 2.5,
-            Y = e[1] + ((n[1] - e[1]) * t) / 4 + caso() * 5 - 2.5;
-          i || t ? g.lineTo(X, Y) : g.moveTo(X, Y);
-        }
-      });
-      g.closePath();
-      g.fill();
-      g.restore();
-      g.strokeStyle = '#e9dfc4';
-      g.lineWidth = 2;
-      g.stroke();
+      fotoDegliSposi(g);
       pass(56, 104);
       did('oggi sposi', 634);
       fine();

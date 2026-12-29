@@ -3,8 +3,9 @@
 import { giocatore } from '../gioco/giocatore.js';
 import { limita, PI } from '../nucleo/matematica.js';
 import { figura } from '../personaggi/figura.js';
+import { muoviComeIlGiocatore } from '../personaggi/riflesso.js';
 import { signora } from '../personaggi/signora.js';
-import { materiale } from './materiali.js';
+import { daiVita } from '../personaggi/vita.js';
 import { disegnaSu, scena } from './renderer.js';
 import { THREE } from './three.js';
 
@@ -21,13 +22,17 @@ function soloPerLeTelecamere(personaggio) {
   return personaggio;
 }
 
-function creaControfigura(stanza) {
-  return soloPerLeTelecamere(figura(stanza.gruppo, 0, 0, 0, 0.96));
+function creaControfigura(stanza, seduto) {
+  const sosia = soloPerLeTelecamere(figura(stanza.gruppo, 0, 0, 0, 0.96, { seduto }));
+  if (seduto) daiVita(stanza, sosia);
+  else muoviComeIlGiocatore(stanza, sosia);
+  return sosia;
 }
 
 function creaPresenza(stanza) {
   const presenza = signora(stanza.gruppo, 0, 0, 0);
   presenza.scale.setScalar(1.06);
+  daiVita(stanza, presenza, { inPiedi: true });
   return soloPerLeTelecamere(presenza);
 }
 
@@ -43,7 +48,7 @@ function mettiAlleSpalle(presenza) {
  * Mostra su `superficie` la stanza ripresa da una telecamera.
  * Chi chiama posiziona `camera`, e può sostituire `inquadra` e `metti` per muoverla o spostare la controfigura `tu`.
  */
-export function diretta(stanza, superficie, larghezza, altezza, tinta, inCompagnia = false) {
+export function diretta(stanza, superficie, larghezza, altezza, tinta, { inCompagnia = false, seduto = false } = {}) {
   const bersaglio = new THREE.WebGLRenderTarget(larghezza, altezza);
   bersaglio.texture.encoding = THREE.sRGBEncoding;
   stanza.bersagli.push(bersaglio);
@@ -51,17 +56,16 @@ export function diretta(stanza, superficie, larghezza, altezza, tinta, inCompagn
 
   const telecamera = new THREE.PerspectiveCamera(66, larghezza / altezza, 0.1, 20);
   telecamera.layers.enable(SOLO_RIPRESE);
-  const tu = creaControfigura(stanza);
+  const tu = creaControfigura(stanza, seduto);
   const presenza = inCompagnia ? creaPresenza(stanza) : null;
   const ripresa = { camera: telecamera, tu, inquadra: () => {}, metti: () => {} };
 
   let trascorso = Infinity;
   const riprendi = (dt) => {
+    tu.segui?.(dt);
     trascorso += dt;
     if (trascorso < INTERVALLO) return;
     trascorso = 0;
-    tu.position.set(giocatore.x, 0, giocatore.z);
-    tu.rotation.y = giocatore.yaw + PI;
     if (presenza) mettiAlleSpalle(presenza);
     ripresa.metti();
     ripresa.inquadra();

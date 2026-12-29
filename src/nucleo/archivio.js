@@ -25,6 +25,7 @@ const lista = (valore) => (Array.isArray(valore) ? valore : []);
 
 let trovate = lista(leggi('found', []));
 const finali = lista(leggi('finali', []));
+const ricordi = lista(leggi('ricordi', []));
 let sviste = Number(leggi('miss', 0)) || 0;
 let vittorie = Number(leggi('won', 0)) || 0;
 
@@ -41,6 +42,9 @@ export const archivio = {
   },
   get finali() {
     return finali;
+  },
+  get ricordi() {
+    return ricordi;
   },
   get sviste() {
     return sviste;
@@ -59,6 +63,13 @@ export const archivio = {
     if (trovate.includes(numero)) return false;
     trovate.push(numero);
     scrivi('found', trovate);
+    return true;
+  },
+  /** Restituisce true se è la prima volta che torna in mente. */
+  segnaRicordo(oggetto) {
+    if (ricordi.includes(oggetto)) return false;
+    ricordi.push(oggetto);
+    scrivi('ricordi', ricordi);
     return true;
   },
   segnaSvista() {

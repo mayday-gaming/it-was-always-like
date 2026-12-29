@@ -169,7 +169,11 @@ export function porta(p) {
   return { telaio: g, anta: v, maniglia: k };
 }
 
-export function textureTarga(n, flip, txt) {
+/** Una targa per ogni scritta, dipinta una volta sola. */
+export const textureTarga = (n, flip = 0, txt = '') =>
+  condiviso(`targa-${n}-${flip}-${txt}`, () => dipingiTarga(n, flip, txt));
+
+function dipingiTarga(n, flip, txt) {
   return dipingi(512, 160, (g, w, h) => {
     const q = g.createLinearGradient(0, 0, w, h);
     q.addColorStop(0, '#e8c57a');

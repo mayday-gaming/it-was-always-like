@@ -7,6 +7,7 @@ import { montaCalendario } from '../arredi/calendario.js';
 import { montaCornice } from '../arredi/cornice.js';
 import { montaDivano } from '../arredi/divano.js';
 import { montaFinestra } from '../arredi/finestra.js';
+import { montaLampadario } from '../arredi/lampadario.js';
 import { montaLibreria } from '../arredi/libreria.js';
 import { montaPareti } from '../arredi/pareti.js';
 import { montaPavimento } from '../arredi/pavimento.js';
@@ -19,10 +20,13 @@ import { montaTappeto } from '../arredi/tappeto.js';
 import { montaTavolo } from '../arredi/tavolo.js';
 import { montaTelefono } from '../arredi/telefono.js';
 import { montaTelevisore } from '../arredi/televisore.js';
+import { montaValigia } from '../arredi/valigia.js';
+import { montaRiflesso } from '../personaggi/riflesso.js';
 
 const ARREDI = [
   montaPavimento,
   montaSoffitto,
+  montaLampadario,
   montaPareti,
   montaPorte,
   montaQuadretti,
@@ -41,6 +45,7 @@ const ARREDI = [
   montaTappeto,
   montaTavolo,
   montaSedie,
+  montaRiflesso,
 ];
 
 export function arreda(stanza) {

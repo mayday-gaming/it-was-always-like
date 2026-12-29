@@ -4,11 +4,13 @@ import { MEZZA_PROFONDITA } from '../arredi/misure.js';
 import { boiserie, pannelloParete } from '../arredi/pareti.js';
 import { porta } from '../arredi/porta.js';
 import { giocatore } from '../gioco/giocatore.js';
+import { sussultaQuando } from '../gioco/spavento.js';
 import { aggiungi, cilindro, gruppo, scatola } from '../grafica/forme.js';
 import { luceFinestra } from '../grafica/luci.js';
 import { materiale } from '../grafica/materiali.js';
 import { THREE } from '../grafica/three.js';
 import { limita, PI } from '../nucleo/matematica.js';
+import { inVista } from '../personaggi/in-vista.js';
 
 export const ANOMALIE_PORTE = [
   {
@@ -114,6 +116,8 @@ export const ANOMALIE_PORTE = [
           );
           u.castShadow = false;
         }
+      const dita = { testa: g };
+      sussultaQuando(stanza, () => giocatore.z < -0.5 && inVista(dita), 0.45);
       let q = 0;
       stanza.animazioni.push((dt) => {
         const v = Math.hypot(giocatore.x, giocatore.z + MEZZA_PROFONDITA) < 2.3 ? 1 : 0;

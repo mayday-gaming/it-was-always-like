@@ -6,7 +6,7 @@ The same room repeats. If something has changed, go back through the door you ca
 
 She talks to you. Sometimes she lies. Sometimes she doesn't.
 
-There are 52 anomalies to find. Nothing chases you.
+There are 57 anomalies to find. Nothing chases you.
 
 > Contains disturbing themes: manipulation, being watched, doubting your own memory.
 
@@ -46,7 +46,7 @@ Code and comments are in Italian, like the game.
 | `stanza/` | The `Stanza` class (objects, collisions, cleanup) and how a room is assembled |
 | `arredi/` | One module per piece of furniture, each with its own textures |
 | `anomalie/` | The catalogue of anomalies, grouped by theme, and the draw that picks the next one |
-| `personaggi/` | Her, the faceless figure, the portrait |
+| `personaggi/` | Her, him, the portrait: bodies, skeletons, idle motion, walk cycle, gestures |
 | `grafica/` | Renderer, lights, materials, shapes, mirror, live cameras |
 | `audio/` | Audio graph, instruments, effects, adaptive soundtrack |
 | `ui/` | Input, HUD, menus, log |

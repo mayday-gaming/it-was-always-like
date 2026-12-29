@@ -16,7 +16,9 @@ import { A_TAVOLA } from '../testi.js';
 import { parlaNelBuio, sussurraInStanza } from '../voce.js';
 
 const POSTO = { x: -0.93, z: -1.2, altezza: 1.2 };
-const TEMPO_PER_SEDERSI = 2.2;
+const TEMPO_PER_ARRIVARE = 1.7;
+const INIZIO_DISCESA = 1.25;
+const TEMPO_PER_SEDERSI = 1.5;
 const PORTA_SI_CHIUDE = 4.5;
 const DURATA_CHIUSURA = 3.2;
 const LUCE_CALA = 15;
@@ -45,7 +47,7 @@ export const tavola = {
     scena_.tempo += dt;
     siediti(dt);
     chiudiLaPorta();
-    leiTiGuarda(dt);
+    leiTiGuarda();
     for (const riprendi of stanza.riprese) riprendi(dt);
     abbassaLeLuci();
     parla();
@@ -58,12 +60,12 @@ export const tavola = {
 
 /** Nel quadro non c'è più il ritratto: ci siete voi due, in diretta. */
 function riprendiLaTavola() {
-  const ripresa = diretta(stanza, stanza.ritratto, 240, 320, 0xc9b48c);
+  const ripresa = diretta(stanza, stanza.ritratto, 240, 320, 0xc9b48c, { seduto: true });
   ripresa.camera.fov = 47;
   ripresa.camera.updateProjectionMatrix();
   ripresa.camera.position.set(1.7, 1.7, -1.9);
   ripresa.metti = () => {
-    ripresa.tu.position.set(-0.93, -0.47, -1.22);
+    ripresa.tu.position.set(-0.93, 0, -1.27);
     ripresa.tu.rotation.y = 0;
   };
   ripresa.inquadra = () => ripresa.camera.lookAt(-0.9, 0.92, -0.3);
@@ -73,10 +75,13 @@ const avanzamento = (inizio, durata) => morbido(limita((scena_.tempo - inizio) /
 
 function siediti(dt) {
   const { partenza } = scena_;
-  const k = avanzamento(0, TEMPO_PER_SEDERSI);
+  const k = avanzamento(0, TEMPO_PER_ARRIVARE);
+  const giu = avanzamento(INIZIO_DISCESA, TEMPO_PER_SEDERSI);
   giocatore.x = partenza.x + (POSTO.x - partenza.x) * k;
   giocatore.z = partenza.z + (POSTO.z - partenza.z) * k;
-  giocatore.altezza = partenza.altezza + (POSTO.altezza - partenza.altezza) * k;
+  giocatore.altezza = partenza.altezza + (POSTO.altezza - partenza.altezza) * giu;
+  /* sedendosi ci si piega in avanti e poi ci si raddrizza */
+  if (giu > 0 && giu < 1) giocatore.pitch -= Math.cos(giu * PI) * dt * 0.28;
   if (k < 1) {
     giocatore.yaw = partenza.yaw + deltaAngolo(partenza.yaw, PI) * k;
     giocatore.pitch *= 1 - dt * 3;
@@ -99,19 +104,12 @@ function chiudiLaPorta() {
   stanza.tempoFermo = true;
 }
 
-function leiTiGuarda(dt) {
+/** Alza gli occhi, poi la testa, con calma. Verso la fine si sporge appena. */
+function leiTiGuarda() {
   const { lei } = stanza;
-  const testa = lei.testa.rotation;
-  const prima = { x: testa.x, y: Math.atan2(Math.sin(testa.y), Math.cos(testa.y)), z: testa.z };
-  lei.gira(camera.position, scena_.tempo > 16 ? 0.2 : 0);
-  const quanto = Math.min(1, dt * 1.3);
-  testa.set(
-    prima.x + (testa.x - prima.x) * quanto,
-    prima.y + (testa.y - prima.y) * quanto,
-    prima.z + (testa.z - prima.z) * quanto,
-    'YXZ',
-  );
+  lei.prontezza = 1.5;
   lei.guarda(camera.position);
+  if (scena_.tempo > 0.8) lei.gira(camera.position, scena_.tempo > 16 ? 0.2 : 0);
   if (scena_.tempo < 20) aggiornaOmbre();
 }
 

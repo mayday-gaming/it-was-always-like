@@ -6,6 +6,7 @@ import { PI } from '../nucleo/matematica.js';
 import { stanza } from '../stanza/corrente.js';
 import { vicinoAUnaPorta } from './interazione.js';
 import { ULTIMA_REALTA } from './regole.js';
+import { spavento } from './spavento.js';
 
 const PARTENZA = 8 * 3600 + 17 * 60;
 
@@ -44,6 +45,6 @@ export function batti(dt, livello) {
   if (livello >= ULTIMA_REALTA || !(livello >= 4 || (allaPorta && livello >= 1))) return;
   attesaBattito -= dt;
   if (attesaBattito >= 0) return;
-  attesaBattito = 1.15 - livello * 0.055 - (allaPorta ? 0.12 : 0);
+  attesaBattito = (1.15 - livello * 0.055 - (allaPorta ? 0.12 : 0)) * (1 - 0.35 * spavento.paura);
   effetti.battito(allaPorta ? 0.95 : 0.3 + livello * 0.05);
 }

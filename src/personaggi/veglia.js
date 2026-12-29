@@ -1,18 +1,13 @@
 /* Lei si muove solo quando non la guardi, e non lascia mai il suo posto. */
 
 import { giocatore } from '../gioco/giocatore.js';
+import { sussultaQuando } from '../gioco/spavento.js';
 import { aggiornaOmbre, camera } from '../grafica/renderer.js';
-import { THREE } from '../grafica/three.js';
+import { inVista } from './in-vista.js';
+import { preparaScatto } from './scatto.js';
+import { daiVita } from './vita.js';
 
 const SGUARDO_DISTOLTO = 0.7;
-
-const proiezione = new THREE.Vector3();
-
-function inVista(personaggio) {
-  personaggio.testa.getWorldPosition(proiezione);
-  proiezione.project(camera);
-  return proiezione.z < 1 && Math.abs(proiezione.x) < 1.15 && Math.abs(proiezione.y) < 1.25;
-}
 
 /** Chiama `reagisci(volte)` ogni volta che, dopo averla guardata, distogli lo sguardo abbastanza a lungo. */
 export function quandoDistogli(stanza, personaggio, reagisci) {
@@ -33,12 +28,15 @@ export function quandoDistogli(stanza, personaggio, reagisci) {
   });
 }
 
-/** Ti segue con gli occhi; se distogli lo sguardo gira la testa, e dalla seconda volta cambia faccia. */
+/** Ti segue con gli occhi; se distogli lo sguardo gira la testa, e dalla seconda volta cambia faccia davanti a te. */
 export function veglia(stanza, lei, { gira = false, calma = false } = {}) {
+  daiVita(stanza, lei, { inPiedi: Boolean(gira) });
+  if (!calma) sussultaQuando(stanza, () => lei.visible && inVista(lei));
+  const armaScatto = preparaScatto(stanza, lei);
   quandoDistogli(stanza, lei, (volte) => {
     const terribile = volte >= 2 && !calma;
     if (gira) lei.rotation.y = Math.atan2(giocatore.x - lei.position.x, giocatore.z - lei.position.z);
-    if (terribile) lei.volto('urlo');
+    if (terribile) armaScatto();
     lei.gira(camera.position, terribile ? 0.38 : 0.1);
     aggiornaOmbre();
   });

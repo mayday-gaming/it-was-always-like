@@ -86,3 +86,56 @@ export const cordone = (p, pts, q, m, ch = true) =>
     ),
     m,
   );
+
+/** Geometria indicizzata da liste di numeri, con le normali già calcolate. */
+export function daVertici(posizioni, uv, indici) {
+  const G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.Float32BufferAttribute(posizioni, 3));
+  G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  G.setIndex(indici);
+  G.computeVertexNormals();
+  return G;
+}
+
+/** Tubo lungo una curva con raggio variabile. `piega` alza una costa sul davanti, come nei pantaloni stirati. */
+export function tubo(punti, raggi, piega = 0, giri = 24) {
+  const curva = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)));
+  const passi = Math.max(6, (punti.length - 1) * 7);
+  const posizioni = [];
+  const uv = [];
+  const indici = [];
+  const centro = new THREE.Vector3();
+  const lato = new THREE.Vector3();
+  const fronte = new THREE.Vector3();
+  const lunghezza = curva.getLength();
+  for (let r = 0; r <= passi; r++) {
+    const t = r / passi;
+    curva.getPoint(t, centro);
+    const tangente = curva.getTangent(t);
+    lato.set(1, 0, 0).addScaledVector(tangente, -tangente.x).normalize();
+    fronte.crossVectors(tangente, lato);
+    const k = t * (raggi.length - 1);
+    const i = Math.min(raggi.length - 2, Math.floor(k));
+    const raggio = raggi[i] + (raggi[i + 1] - raggi[i]) * (k - i);
+    for (let c = 0; c <= giri; c++) {
+      const a = (c / giri) * 2 * Math.PI - Math.PI / 2;
+      const costa = 1 + piega * Math.exp(-(((a - Math.PI / 2) / 0.16) ** 2));
+      const x = Math.cos(a) * raggio * costa;
+      const y = Math.sin(a) * raggio * costa;
+      posizioni.push(
+        centro.x + lato.x * x + fronte.x * y,
+        centro.y + lato.y * x + fronte.y * y,
+        centro.z + lato.z * x + fronte.z * y,
+      );
+      uv.push(((c / giri) * 6.28 * raggi[0]) / 0.07, (t * lunghezza) / 0.07);
+      if (r < passi && c < giri) {
+        const q = r * (giri + 1) + c;
+        indici.push(q, q + 1, q + giri + 1, q + 1, q + giri + 2, q + giri + 1);
+      }
+    }
+  }
+  const G = daVertici(posizioni, uv, indici);
+  /* il valore di v in fondo al tubo: serve a sapere a che punto si è */
+  G.userData.lunghezza = lunghezza / 0.07;
+  return G;
+}

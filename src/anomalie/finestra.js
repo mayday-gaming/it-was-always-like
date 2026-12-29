@@ -1,14 +1,18 @@
 /* La finestra */
 
 import { textureMattoni } from '../arredi/cavedio.js';
+import { sussultaQuando } from '../gioco/spavento.js';
 import { lastra, scatola } from '../grafica/forme.js';
 import { luceFinestra } from '../grafica/luci.js';
 import { materiale } from '../grafica/materiali.js';
 import { camera } from '../grafica/renderer.js';
 import { condiviso, dipingi } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
+import { inVista } from '../personaggi/in-vista.js';
+import { preparaScatto } from '../personaggi/scatto.js';
 import { signora } from '../personaggi/signora.js';
 import { quandoDistogli } from '../personaggi/veglia.js';
+import { daiVita } from '../personaggi/vita.js';
 
 export const ANOMALIE_FINESTRA = [
   {
@@ -39,13 +43,16 @@ export const ANOMALIE_FINESTRA = [
       const l = new THREE.PointLight(0xb9c4d8, 0.55, 1.6, 1.4);
       l.position.set(-0.2, 1.5, 0.02);
       stanza.finestra.add(l);
+      daiVita(stanza, g, { inPiedi: true });
+      sussultaQuando(stanza, () => inVista(g), 0.6);
+      const armaScatto = preparaScatto(stanza, g);
       let sguardi = 0;
       quandoDistogli(stanza, g, (volte) => {
         sguardi = volte;
         if (volte === 1) {
           g.position.z = -0.33;
           g.position.x = 0.1;
-        } else g.volto('urlo');
+        } else armaScatto();
       });
       stanza.animazioni.push(() => {
         g.gira(camera.position, sguardi > 1 ? 0.35 : 0.08);
@@ -100,6 +107,8 @@ export const ANOMALIE_FINESTRA = [
       scatola(stanza.finestra, 0.05, 1.22, 0.04, 0.02, 1.63, -1.93, T0, false);
       for (const s of [-1, 1]) scatola(stanza.finestra, 0.05, 1.26, 0.05, 0.02 + s * 0.49, 1.63, -1.95, T0, false);
       for (const s of [-1, 1]) scatola(stanza.finestra, 1.03, 0.05, 0.05, 0.02, 1.63 + s * 0.62, -1.95, T0, false);
+      daiVita(stanza, g, { inPiedi: true });
+      sussultaQuando(stanza, () => inVista(g), 0.45);
       stanza.animazioni.push(() => g.guarda(camera.position));
     },
   },

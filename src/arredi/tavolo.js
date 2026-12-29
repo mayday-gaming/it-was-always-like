@@ -129,14 +129,7 @@ export const materialePiano = () =>
   condiviso('piano', () => new THREE.MeshStandardMaterial({ map: texturePiano(), roughness: 0.24 }));
 
 function tavolo(p) {
-  const to = aggiungi(
-    p,
-    new THREE.CircleGeometry(0.548, 72),
-    materialePiano(),
-    0,
-    0.7625,
-    0,
-  );
+  const to = aggiungi(p, new THREE.CircleGeometry(0.548, 72), materialePiano(), 0, 0.7625, 0);
   to.rotation.x = -PI / 2;
   cilindro(p, 0.54, 0.54, 0.012, 0, 0.752, 0, NOCE, 48);
   /* bordo modanato con perline, fascia con festoni */
@@ -294,6 +287,7 @@ function tavolo(p) {
 export function montaTavolo(stanza) {
   const ta = (stanza.tavolo = gruppo(stanza.gruppo, -0.93, 0, -0.3));
   daPrefabbricato(ta, 'tavolo', tavolo);
+  stanza.piano = ta.children.find((pezzo) => pezzo.material === materialePiano());
   stanza.vaso = aggiungi(
     ta,
     new THREE.LatheGeometry(

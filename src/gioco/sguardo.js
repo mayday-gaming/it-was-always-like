@@ -15,7 +15,12 @@ const BERSAGLI = [
   ['l’armadio', 2.4, 1.3, -3.1],
   ['il cappotto', 1.9, 1.2, 4.2],
   ['il televisore', -2.6, 0.87, -3.1],
-].map((a) => ({ n: a[0], p: new THREE.Vector3(a[1], a[2], a[3]) }));
+  ['la valigia', 2.7, 2.42, -3.4],
+  ['il telefono', 2.76, 0.85, 2.6],
+  ['il tavolo', -0.93, 0.76, -0.3],
+  ['la foto degli sposi', 2.97, 1.72, -1.02],
+  ['lo specchio', 2.42, 1.5, -2.735],
+].map((a) => ({ n: a[0], id: a[0].split(/[ ’]/).pop(), p: new THREE.Vector3(a[1], a[2], a[3]) }));
 
 export let secondiFermo = 0,
   voltate = 0,
@@ -35,6 +40,7 @@ export function azzeraSguardo() {
     g.t = 0;
     g.v = 0;
     g.off = 9;
+    g.fisso = 0;
   });
   secondiFermo = voltate = secondiNellaStanza = 0;
   eraVoltato = false;
@@ -53,6 +59,7 @@ export function osserva(dt) {
       } else if (g.off <= 1.6) g.off = 0;
     } else g.off += dt;
   }
+  misuraFissita(dt);
   const b = Math.cos(giocatore.yaw) < -0.4;
   if (b && !eraVoltato) voltate++;
   eraVoltato = b;
@@ -63,6 +70,22 @@ export function osserva(dt) {
   ultimaZ = giocatore.z;
   ultimoYaw = giocatore.yaw;
 }
+
+/** Conta solo l'oggetto più vicino al centro dello sguardo, e solo se è a portata d'occhio. */
+function misuraFissita(dt) {
+  let scelto = null;
+  let migliore = 0.965;
+  for (const g of BERSAGLI) {
+    versoOggetto.copy(g.p).sub(camera.position);
+    if (versoOggetto.length() > 3.6) continue;
+    const quanto = versoOggetto.normalize().dot(direzione);
+    if (quanto > migliore) [scelto, migliore] = [g, quanto];
+  }
+  for (const g of BERSAGLI) g.fisso = g === scelto ? g.fisso + dt : 0;
+}
+
+/** L'oggetto che stai fissando da almeno `secondi`. */
+export const oggettoFissato = (secondi) => BERSAGLI.find((g) => g.fisso >= secondi)?.id;
 
 export function osservazioneVera() {
   if (secondiFermo > 7) return `Sei fermo da ${Math.round(secondiFermo)} secondi. Lei li conta.`;

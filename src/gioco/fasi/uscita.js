@@ -12,6 +12,7 @@ import { macchina } from '../macchina.js';
 import { partita } from '../partita.js';
 import { AVANTI, ULTIMA_REALTA } from '../regole.js';
 import { risolviScelta, sceltaGiusta } from '../scelta.js';
+import { sussulta } from '../spavento.js';
 import { commentaScelta, parlaNelBuio } from '../voce.js';
 
 const ANTA_APERTA = 1.75;
@@ -32,6 +33,8 @@ export const uscita = {
       partenza: { ...giocatore },
       antaDaPrima: porta.anta.rotation.y,
     };
+    /* torna indietro sapendo cos'ha visto */
+    if (verso !== AVANTI && sceltaGiusta(verso)) sussulta(0.32);
     effetti.apriPorta();
     bottoneAzione.nascondi();
   },

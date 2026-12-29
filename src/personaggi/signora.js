@@ -1,10 +1,11 @@
 /* Lei: un solo modello per la stanza, il quadro, le foto e lo specchio. */
 
-import { aggiungi, cilindro, gruppo, scatola, sfera } from '../grafica/forme.js';
+import { aggiungi, cilindro, gruppo, morbida, scatola, sfera, tubo } from '../grafica/forme.js';
 import { colore, materiale, OTTONE } from '../grafica/materiali.js';
 import { condiviso, dipingi, grana } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
 import { caso, gauss, gradino, limita, PI } from '../nucleo/matematica.js';
+import { ossoLaterale, pesiBusto, rivesti, segue, torsione } from './scheletro.js';
 
 function texturePelle(mode) {
   return dipingi(512, 512, (g, w, h) => {
@@ -42,7 +43,8 @@ function texturePelle(mode) {
       sm(s * 0.5, -0.12, 0.22, 0.16, 'rgba(190,120,96,.28)');
     }
     sm(0, -0.95, 0.7, 0.25, 'rgba(60,38,26,.4)');
-    if (mode !== 'noface') {
+    if (mode === 'giovane') lineamentiGiovani(sm, ln);
+    else if (mode !== 'noface') {
       for (const s of [-1, 1]) {
         sm(s * 0.36, 0.1, 0.34, 0.27, u ? 'rgba(20,8,8,.95)' : 'rgba(66,38,32,.72)');
         sm(s * 0.36, -0.04, 0.26, 0.1, u ? 'rgba(40,10,12,.7)' : 'rgba(92,52,46,.5)');
@@ -131,6 +133,22 @@ function texturePelle(mode) {
   });
 }
 
+/** Lei il giorno delle nozze: gli stessi occhi, senza gli anni. */
+function lineamentiGiovani(sm, ln) {
+  for (const s of [-1, 1]) {
+    sm(s * 0.36, 0.1, 0.24, 0.17, 'rgba(74,44,36,.5)');
+    sm(s * 0.46, -0.16, 0.2, 0.15, 'rgba(200,110,96,.34)');
+    ln([s * 0.19, 0.32, s * 0.36, 0.44, s * 0.58, 0.31], 6, 'rgba(46,32,24,.85)');
+    ln([s * 0.2, 0.13, s * 0.36, 0.245, s * 0.56, 0.14], 4.5, 'rgba(24,14,10,.9)');
+    ln([s * 0.54, 0.14, s * 0.6, 0.16, s * 0.64, 0.2], 3, 'rgba(24,14,10,.8)');
+    sm(s * 0.065, -0.24, 0.035, 0.02, 'rgba(60,26,18,.8)');
+  }
+  sm(0, -0.49, 0.25, 0.085, 'rgba(110,22,24,1)');
+  ln([-0.23, -0.455, 0, -0.51, 0.23, -0.455], 5.5, 'rgba(50,12,12,.9)');
+  ln([-0.13, -0.43, -0.04, -0.405, 0, -0.42], 3, 'rgba(140,44,42,.8)');
+  ln([0.13, -0.43, 0.04, -0.405, 0, -0.42], 3, 'rgba(140,44,42,.8)');
+}
+
 const textureOcchio = (u) =>
   dipingi(256, 128, (g, w, h) => {
     g.fillStyle = u ? '#cfc49c' : '#cbbfa6';
@@ -160,7 +178,7 @@ const textureOcchio = (u) =>
     }
   });
 
-const textureCapelli = () =>
+export const textureCapelli = () =>
   dipingi(
     256,
     256,
@@ -181,7 +199,7 @@ const textureCapelli = () =>
     true,
   );
 
-function geometriaVolto(u) {
+export function geometriaVolto(u) {
   const G = new THREE.SphereGeometry(1, 72, 60),
     a = G.attributes.position,
     uv = G.attributes.uv;
@@ -232,41 +250,189 @@ function geometriaCapelli() {
   return G;
 }
 
-const materialePelle = (m) =>
+export const materialePelle = (m) =>
   condiviso('pelle' + m, () => new THREE.MeshStandardMaterial({ map: texturePelle(m), roughness: 0.62 }));
 
-const materialeOcchio = () =>
+export const materialeOcchio = () =>
   condiviso('occhio', () => new THREE.MeshStandardMaterial({ map: textureOcchio(0), roughness: 0.18 }));
 
-export function mano(p, x, y, z, rx, rz, k = 1) {
-  const g = gruppo(p, x, y, z),
-    m = materiale(0xb59a7d, 0.65);
+/** Colori di una mano anziana: pelle sottile, nocche arrossate, unghie curate. */
+const PELLE_MANI = 0xc0a184;
+
+/**
+ * Mano di lei, con le dita lungo -y e il dorso verso +z; il pollice sta a +x (chi la usa la specchia).
+ * `posata` la appoggia: nocche in alto e polpastrelli giù. `fede` le mette l'anello.
+ */
+export function mano(p, x, y, z, rx, rz, k = 1, { posata = false, fede = false } = {}) {
+  const g = gruppo(p, x, y, z);
+  const pelle = materiale(PELLE_MANI, 0.6);
+  const nocche = materiale(0xbb9679, 0.62);
+  const unghia = materiale(0xd9b9a4, 0.22);
   g.rotation.set(rx, 0, rz);
   g.scale.setScalar(k);
-  const pa = sfera(g, 0.03, 0, -0.03, 0, m);
-  pa.scale.set(0.85, 1.25, 0.42);
-  for (let i = 0; i < 4; i++) {
-    const f = gruppo(g, -0.019 + i * 0.0127, -0.062, 0);
-    f.rotation.set(-0.12 - i * 0.05, 0, (i - 1.5) * 0.07);
-    const l = 0.043 - Math.abs(i - 1.4) * 0.004;
-    cilindro(f, 0.0056, 0.0066, l, 0, -l / 2, 0, m, 7);
-    const f2 = gruppo(f, 0, -l, 0);
-    f2.rotation.x = -0.32;
-    cilindro(f2, 0.0042, 0.0056, l * 0.95, 0, -l * 0.45, 0, m, 7);
-    scatola(f2, 0.006, 0.012, 0.003, 0, -l * 0.9, 0.0045, materiale(0x5b4636, 0.4), false);
-  }
-  const t = cilindro(g, 0.0055, 0.0072, 0.055, 0.031, -0.038, 0.008, m, 7);
-  t.rotation.z = 0.6;
+  const arco = posata ? 0.007 : 0.002;
+  /* dorso: stretto al polso, largo alle nocche, coi tendini appena in rilievo */
+  const dorso = morbida(0.05, 0.078, 0.021, 0.0098, (q) => {
+    const giu = limita(0.5 - q.y / 0.078, 0, 1);
+    q.x *= 0.72 + 0.4 * giu;
+    if (q.z > 0) q.z += 0.0016 * Math.cos((q.x / 0.0135) * PI) * gradino(0.15, 0.7, giu);
+    q.z += arco * giu * giu;
+  });
+  aggiungi(g, dorso, pelle, 0, -0.034, 0);
+  aggiungi(
+    g,
+    tubo(
+      [
+        [0, 0.022, -0.002],
+        [0, 0.004, -0.001],
+        [0, -0.014, 0],
+      ],
+      [0.0165, 0.0172, 0.0185],
+      0,
+      16,
+    ),
+    pelle,
+  ).scale.z = 0.78;
+
+  /* anulare, medio, indice, mignolo: base x, lunghezza, apertura */
+  const DITA = [
+    [0.0195, 0.066, 0.07],
+    [0.0065, 0.073, 0.015],
+    [-0.0068, 0.069, -0.045],
+    [-0.0192, 0.054, -0.13],
+  ];
+  DITA.forEach(([base, lungo, apri], i) => {
+    /* tre falangi: ognuna si piega un po' più della precedente */
+    const piega = posata ? [-0.12, -0.42, -0.62] : [-0.16 - i * 0.05, -0.42 - i * 0.05, -0.62 - i * 0.05];
+    const inizio = [base, -0.066 + Math.abs(i - 1.2) * 0.0035, arco];
+    const punti = [[base * 0.9, -0.05, arco * 0.6], inizio];
+    let [px, py, pz] = inizio;
+    [0.46, 0.31, 0.23].forEach((parte, j) => {
+      const l = lungo * parte;
+      px += Math.sin(apri) * l;
+      py -= Math.cos(piega[j]) * l;
+      pz += Math.sin(piega[j]) * l;
+      punti.push([px, py, pz]);
+    });
+    const r = i === 3 ? 0.84 : 1;
+    aggiungi(
+      g,
+      tubo(
+        punti,
+        [0.0082, 0.0082, 0.0071, 0.0062, 0.0048].map((q) => q * r),
+        0,
+        14,
+      ),
+      pelle,
+    );
+    const [, , seconda, terza, punta] = punti;
+    sfera(g, 0.0049 * r, ...punta, pelle);
+    /* nocche appena più larghe e rosse */
+    aggiungi(
+      g,
+      new THREE.SphereGeometry(0.00715 * r, 12, 9),
+      nocche,
+      seconda[0],
+      seconda[1],
+      seconda[2] + 0.0006,
+    ).scale.set(1.04, 1.1, 0.98);
+    aggiungi(g, new THREE.SphereGeometry(0.00615 * r, 12, 9), nocche, terza[0], terza[1], terza[2] + 0.0003);
+    aggiungi(
+      g,
+      new THREE.SphereGeometry(0.0088 * r, 12, 9),
+      nocche,
+      inizio[0],
+      inizio[1] + 0.002,
+      inizio[2] + 0.0035,
+    ).scale.set(0.95, 1.1, 0.62);
+    /* unghia ovale sul dorso dell'ultima falange */
+    const u = aggiungi(
+      g,
+      new THREE.SphereGeometry(1, 12, 8),
+      unghia,
+      (terza[0] + punta[0] * 2) / 3,
+      (terza[1] + punta[1] * 2) / 3,
+      (terza[2] + punta[2] * 2) / 3 + 0.0036 * r,
+      false,
+    );
+    u.scale.set(0.0036 * r, 0.0066 * r, 0.0014);
+    u.rotation.x = -piega[2] * -1;
+    if (fede && i === 2) {
+      const anello = aggiungi(
+        g,
+        new THREE.TorusGeometry(0.0078, 0.0013, 8, 24),
+        OTTONE,
+        inizio[0] * 0.7 + seconda[0] * 0.3 - 0.0002,
+        inizio[1] * 0.55 + seconda[1] * 0.45,
+        inizio[2] * 0.55 + seconda[2] * 0.45,
+      );
+      anello.rotation.set(PI / 2 + piega[0], 0, 0);
+    }
+  });
+  const pollice = posata
+    ? [
+        [0.012, -0.014, -0.002],
+        [0.027, -0.03, -0.004],
+        [0.037, -0.052, -0.007],
+        [0.036, -0.073, -0.011],
+      ]
+    : [
+        [0.012, -0.014, -0.002],
+        [0.026, -0.031, -0.006],
+        [0.032, -0.055, -0.013],
+        [0.027, -0.077, -0.019],
+      ];
+  aggiungi(g, tubo(pollice, [0.0125, 0.0102, 0.0084, 0.0058], 0, 14), pelle);
+  sfera(g, 0.006, ...pollice[3], pelle);
+  aggiungi(g, new THREE.SphereGeometry(0.0084, 12, 9), nocche, ...pollice[2]);
+  const u = aggiungi(
+    g,
+    new THREE.SphereGeometry(1, 12, 8),
+    unghia,
+    pollice[3][0] + 0.002,
+    pollice[3][1] + 0.004,
+    pollice[3][2] + 0.0046,
+    false,
+  );
+  u.scale.set(0.0042, 0.0074, 0.0016);
   return g;
 }
 
-export function signora(p, x, z, ry = 0, sit = false) {
-  const g = gruppo(p, x, 0, z, ry),
-    V = (a) => a.map((q) => new THREE.Vector2(...q)),
-    blk = new THREE.MeshStandardMaterial({ color: colore(0x1c1a20), roughness: 0.92, side: 2 }),
+/* Gomito e polso nelle tre pose, misurati da terra. In grembo le mani si toccano; a tavola stanno sul legno. */
+const BRACCIA = {
+  inPiedi: { gomito: [0.215, 1.08, -0.005], polso: [0.205, 0.818, 0.052] },
+  inGrembo: { gomito: [0.205, 0.745, 0.03], polso: [0.092, 0.742, 0.25] },
+  aTavola: { gomito: [0.21, 0.815, 0.205], polso: [0.128, 0.79, 0.475] },
+};
+
+function giuntiSignora(posa) {
+  const by = posa === 'inPiedi' ? 0 : -0.36;
+  const elenco = {
+    bacino: { punto: [0, 0.98 + by, 0] },
+    gonna: { punto: [0, 0.94 + by, 0], padre: 'bacino' },
+    busto: { punto: [0, 1.08 + by, 0], padre: 'bacino' },
+    petto: { punto: [0, 1.22 + by, 0], padre: 'busto' },
+  };
+  for (const s of [-1, 1]) {
+    const osso = (nome) => ossoLaterale(nome, s);
+    const metti = (nome, padre, [x, y, z]) => (elenco[osso(nome)] = { punto: [s * x, y, z], padre });
+    metti('spalla', 'petto', [0.162, 1.373 + by, 0]);
+    metti('gomito', osso('spalla'), BRACCIA[posa].gomito);
+    metti('polso', osso('gomito'), BRACCIA[posa].polso);
+  }
+  return elenco;
+}
+const GIUNTI_SIGNORA = Object.fromEntries(Object.keys(BRACCIA).map((posa) => [posa, giuntiSignora(posa)]));
+
+const stoffaNera = () =>
+  condiviso('stoffa-lei', () => new THREE.MeshStandardMaterial({ color: colore(0x1c1a20), roughness: 0.92, side: 2 }));
+
+function corpoSignora(g, posa) {
+  const sit = posa !== 'inPiedi';
+  const V = (a) => a.map((q) => new THREE.Vector2(...q)),
+    blk = stoffaNera(),
     wh = materiale(0xcfc6b2, 0.9);
   const by = sit ? -0.36 : 0;
-  g.stoffa = blk;
   const bu = aggiungi(
     g,
     new THREE.LatheGeometry(
@@ -288,9 +454,11 @@ export function signora(p, x, z, ry = 0, sit = false) {
     0,
   );
   bu.scale.z = 0.66;
+  segue(bu, pesiBusto(by, false, 1.03));
   if (sit) {
     const la = aggiungi(g, new THREE.SphereGeometry(1, 28, 18), blk, 0, 0.6, 0.2);
     la.scale.set(0.215, 0.115, 0.32);
+    segue(la, 'bacino');
     const sk = aggiungi(
       g,
       new THREE.LatheGeometry(
@@ -308,6 +476,7 @@ export function signora(p, x, z, ry = 0, sit = false) {
       0.38,
     );
     sk.scale.z = 0.7;
+    segue(sk, 'bacino');
   } else {
     const sk = aggiungi(
       g,
@@ -325,6 +494,13 @@ export function signora(p, x, z, ry = 0, sit = false) {
       blk,
     );
     sk.scale.z = 0.8;
+    segue(sk, ({ y }) => {
+      const orlo = gradino(1, 0.7, y);
+      return [
+        ['bacino', 1 - orlo],
+        ['gonna', orlo],
+      ];
+    });
     const a = sk.geometry.attributes.position;
     for (let i = 0; i < a.count; i++) {
       const X = a.getX(i),
@@ -335,45 +511,75 @@ export function signora(p, x, z, ry = 0, sit = false) {
     }
     sk.geometry.computeVertexNormals();
   }
-  const lim = (ax, ay, az, bx, yb, bz, r0, r1) => {
+  const lim = (p, ax, ay, az, bx, yb, bz, r0, r1) => {
     const A = new THREE.Vector3(ax, ay, az),
       B = new THREE.Vector3(bx, yb, bz),
       d = B.clone().sub(A),
-      m = aggiungi(g, new THREE.CylinderGeometry(r1, r0, d.length(), 12), blk);
+      m = aggiungi(p, new THREE.CylinderGeometry(r1, r0, d.length(), 12), blk);
     m.position.copy(A).addScaledVector(d, 0.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     return m;
   };
   for (const s of [-1, 1]) {
-    const sh = sfera(g, 0.058, s * 0.158, 1.375 + by, 0, blk);
+    const braccio = segue(gruppo(g), ossoLaterale('spalla', s)),
+      avambraccio = segue(gruppo(g), ossoLaterale('gomito', s));
+    const sh = sfera(braccio, 0.058, s * 0.158, 1.375 + by, 0, blk);
     sh.scale.z = 0.85;
-    if (sit) {
-      lim(s * 0.165, 1.37 + by, 0, s * 0.2, 1.08 + by, 0.07, 0.052, 0.043);
-      sfera(g, 0.043, s * 0.2, 1.08 + by, 0.07, blk);
-      lim(s * 0.2, 1.08 + by, 0.07, s * 0.1, 1.135 + by, 0.31, 0.043, 0.03);
-      const h = mano(g, s * 0.09, 1.14 + by, 0.325, -1.5, -s * 0.25);
-      h.scale.x = s;
-    } else {
-      lim(s * 0.165, 1.37, 0, s * 0.215, 1.08, -0.005, 0.052, 0.041);
-      sfera(g, 0.041, s * 0.215, 1.08, -0.005, blk);
-      lim(s * 0.215, 1.08, -0.005, s * 0.205, 0.82, 0.05, 0.041, 0.03);
-      const h = mano(g, s * 0.204, 0.815, 0.053, -0.1, s * 0.03, 1.25);
-      h.scale.x *= s;
-      h.scale.y *= 1.25;
-    }
+    const { gomito, polso } = BRACCIA[posa];
+    const [gx, gy, gz] = gomito;
+    const [px, py, pz] = polso;
+    lim(braccio, s * 0.165, 1.37 + by, 0, s * gx, gy, gz, 0.052, 0.042);
+    sfera(avambraccio, 0.042, s * gx, gy, gz, blk);
+    /* polsino bianco, come il colletto */
+    const k = 0.07;
+    const orlo = [s * (px + (gx - px) * k), py + (gy - py) * k, pz + (gz - pz) * k];
+    lim(avambraccio, s * gx, gy, gz, ...orlo, 0.042, 0.029);
+    lim(avambraccio, ...orlo, s * px, py, pz, 0.0305, 0.0265).material = wh;
+    const fede = s > 0;
+    let h;
+    if (posa === 'inPiedi') {
+      h = mano(g, s * px, py - 0.004, pz + 0.001, -0.1, s * 0.03, 1.3, { fede });
+      h.rotation.y = s * 1.05;
+    } else if (posa === 'aTavola')
+      h = mano(g, s * px, py - 0.002, pz + 0.006, -1.47, s * 0.32, 1.12, { posata: true, fede });
+    else h = mano(g, s * px, py - 0.002, pz + 0.004, -1.32, s * 0.75, 1.12, { posata: true, fede });
+    h.scale.x *= -s;
+    segue(h, ossoLaterale('polso', s));
   }
   /* colletto e spilla del ritratto */
   for (const s of [-1, 1]) {
     const c = scatola(g, 0.1, 0.034, 0.008, s * 0.04, 1.437 + by, 0.082, wh, false);
     c.rotation.set(-0.62, s * 0.35, s * 0.72);
+    segue(c, 'petto');
   }
   const br = sfera(g, 0.0135, 0, 1.402 + by, 0.108, OTTONE);
   br.scale.z = 0.5;
-  const N0 = gruppo(g, 0, 1.49 + by, 0.004);
+  segue(br, 'petto');
+}
+
+/** `seduta` può essere 'aTavola', con le mani sul legno, o true: in grembo. */
+export function signora(p, x, z, ry = 0, seduta = false) {
+  const g = gruppo(p, x, 0, z, ry);
+  const sit = Boolean(seduta);
+  const posa = seduta === 'aTavola' ? seduta : sit ? 'inGrembo' : 'inPiedi';
+  /* la stoffa è solo sua: nelle foto cambia colore */
+  g.stoffa = stoffaNera().clone();
+  g.stoffa.skinning = true;
+  const { petto } = rivesti(
+    g,
+    'signora-' + posa,
+    GIUNTI_SIGNORA[posa],
+    (modello) => corpoSignora(modello, posa),
+    (m) => (m === stoffaNera() ? g.stoffa : null),
+  );
+  const N0 = gruppo(petto, 0, 0.27, 0.004);
   cilindro(N0, 0.037, 0.046, 0.12, 0, 0, 0, materialePelle('noface'), 20);
   const hd = (g.testa = gruppo(N0, 0, 0.135, 0.012));
   const fc = aggiungi(hd, condiviso('volto', () => geometriaVolto(0)).clone(), materialePelle('calma'));
-  const ha = new THREE.MeshStandardMaterial({ map: condiviso('capelli', textureCapelli), roughness: 0.8 });
+  const ha = (g.capelli = new THREE.MeshStandardMaterial({
+    map: condiviso('capelli', textureCapelli),
+    roughness: 0.8,
+  }));
   aggiungi(hd, geometriaCapelli(), ha);
   const bn = aggiungi(hd, new THREE.SphereGeometry(0.05, 26, 18), ha, 0, 0.142, -0.026);
   bn.scale.set(1.05, 0.82, 1);
@@ -405,12 +611,13 @@ export function signora(p, x, z, ry = 0, sit = false) {
     o.b = b;
     o.up = up;
     o.lo = lo;
+    o.aperta = 0.1;
     return o;
   });
   g.volto = (m) => {
     if (g.m === m) return;
     g.m = m;
-    const u = m === 'urlo';
+    const u = (g.sbarrati = m === 'urlo');
     fc.geometry = u
       ? condiviso('voltoU', () => geometriaVolto(1)).clone()
       : condiviso('volto', () => geometriaVolto(0)).clone();
@@ -423,7 +630,7 @@ export function signora(p, x, z, ry = 0, sit = false) {
             () => new THREE.MeshStandardMaterial({ map: textureOcchio(1), roughness: 0.12, emissive: 0x2a261a }),
           )
         : materialeOcchio();
-      o.up.rotation.x = u ? -0.22 : 0.1;
+      o.up.rotation.x = o.aperta = u ? -0.22 : 0.1;
       o.lo.rotation.x = u ? PI + 0.2 : PI - 0.06;
       o.b.scale.setScalar(u ? 1.09 : 1);
     });
@@ -433,24 +640,20 @@ export function signora(p, x, z, ry = 0, sit = false) {
     g.occhi.forEach((o) => {
       v.copy(t);
       o.worldToLocal(v);
-      o.b.rotation.set(
-        limita(-Math.atan2(v.y, Math.hypot(v.x, v.z)), -0.4, 0.4),
-        limita(Math.atan2(v.x, v.z), -0.62, 0.62),
-        0,
-        'YXZ',
-      );
+      const x = limita(-Math.atan2(v.y, Math.hypot(v.x, v.z)), -0.4, 0.4);
+      const y = limita(Math.atan2(v.x, v.z), -0.62, 0.62);
+      if (g.viva) o.mira = { x, y };
+      else o.b.rotation.set(x, y, 0, 'YXZ');
     });
   };
   /* gira la testa verso di te: oltre quello che un collo permette */
-  g.gira = (t, tilt = 0) => {
+  g.gira = (t, inclinazione = 0) => {
     v.copy(t);
     N0.worldToLocal(v);
-    hd.rotation.set(
-      limita(-Math.atan2(v.y - 0.13, Math.hypot(v.x, v.z)), -0.4, 0.5),
-      Math.atan2(v.x, v.z),
-      tilt,
-      'YXZ',
-    );
+    const pitch = limita(-Math.atan2(v.y - 0.13, Math.hypot(v.x, v.z)), -0.4, 0.5);
+    const yaw = Math.atan2(v.x, v.z) + torsione(g);
+    if (g.viva) Object.assign(g.mira, { yaw, pitch, inclinazione });
+    else hd.rotation.set(pitch, yaw, inclinazione, 'YXZ');
   };
   return g;
 }

@@ -14,6 +14,7 @@ import { mettiInPausa, nuovaPartita, riprendi } from '../gioco/comandi-di-gioco.
 import { usa } from '../gioco/interazione.js';
 import { macchina } from '../gioco/macchina.js';
 import { partita } from '../gioco/partita.js';
+import { ricordaTutto } from '../gioco/ricordi.js';
 import { archivio } from '../nucleo/archivio.js';
 import { $ } from '../nucleo/dom.js';
 import { eventi } from '../nucleo/eventi.js';
@@ -27,6 +28,7 @@ const FINALI = {
     titolo: 'Sei uscito',
     bottone: 'Gioca ancora',
     poi: 'Era già così',
+    seRicordi: 'Te ne sei andato di nuovo',
     bottonePoi: 'Torna a casa',
     sussurro: 'torna a casa',
   },
@@ -34,6 +36,7 @@ const FINALI = {
     titolo: 'Sei rimasto',
     bottone: 'Alzati',
     poi: 'Ci sei sempre stato',
+    seRicordi: 'Sei tornato',
     bottonePoi: 'Alzati, se riesci',
     sussurro: 'resta seduto',
   },
@@ -68,7 +71,7 @@ function mostraFinale(id) {
   $('end').hidden = false;
   setTimeout(() => {
     if (!macchina.in('fine') || $('endT').textContent !== finale.titolo) return;
-    $('endT').textContent = finale.poi;
+    $('endT').textContent = ricordaTutto() ? finale.seRicordi : finale.poi;
     $('again').textContent = finale.bottonePoi;
     effetti.sussurro(finale.sussurro);
   }, RIPENSAMENTO);

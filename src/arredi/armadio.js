@@ -66,7 +66,13 @@ const textureSpecchioMacchiato = () =>
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 150; i++) {
       const e = caso() < 0.8,
-        x = e ? (caso() < 0.5 ? caso() * 46 : w - caso() * 46) : caso() * w,
+        x = e
+          ? caso() < 0.5
+            ? caso() * 46
+            : w - caso() * 46
+          : caso() < 0.5
+            ? caso() * w * 0.24
+            : w - caso() * w * 0.24,
         y = e && caso() < 0.3 ? (caso() < 0.5 ? caso() * 50 : h - caso() * 60) : caso() * h,
         q = 4 + caso() * 34,
         G = g.createRadialGradient(x, y, 0, x, y, q);
@@ -87,7 +93,7 @@ const textureSpecchioMacchiato = () =>
     G.addColorStop(0.6, 'rgba(210,214,196,0)');
     g.fillStyle = G;
     g.fillRect(0, 0, w, h);
-    /* una crepa parte dall'angolo basso; qualcuno ha pulito un cerchio, all'altezza degli occhi */
+    /* una crepa parte dall'angolo basso */
     const cr = (x, y, a, n, q) => {
       g.beginPath();
       g.moveTo(x, y);
@@ -108,12 +114,6 @@ const textureSpecchioMacchiato = () =>
       if (n > 6) b.forEach((e) => cr(e[0], e[1], e[2], (n / 2) | 0, q * 0.8));
     };
     cr(w, h * 0.86, -2.5, 15, 24);
-    const Q = g.createRadialGradient(w * 0.5, h * 0.27, 60, w * 0.5, h * 0.27, 96);
-    Q.addColorStop(0, 'rgba(190,196,178,0)');
-    Q.addColorStop(0.7, 'rgba(190,196,178,.12)');
-    Q.addColorStop(1, 'rgba(190,196,178,0)');
-    g.fillStyle = Q;
-    g.fillRect(0, 0, w, h);
   });
 
 function armadio(stanza, p) {
@@ -332,7 +332,7 @@ function armadio(stanza, p) {
     });
     return q;
   });
-  /* l'anta destra è uno specchio vero, vecchio: riflette la stanza da dove la guardi. Tu non ci sei */
+  /* l'anta destra è uno specchio vero, vecchio: riflette la stanza da dove la guardi. Tu ci sei: vedi riflesso.js */
   const sh = new THREE.Shape(),
     A0 = 0.232,
     B0 = 0.832;

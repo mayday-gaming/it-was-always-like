@@ -2,8 +2,9 @@
 
 import { THREE } from './three.js';
 
-/* unisce i pezzi di un mobile per materiale: decine di mesh diventano poche */
-export function fondi(g) {
+/* Unisce i pezzi per materiale: decine di mesh diventano poche.
+   `pesa(pezzo, punto, v)` serve ai corpi con lo scheletro: dà [[osso, peso], ...] per ogni vertice. */
+export function fondi(g, pesa = null) {
   g.updateMatrixWorld(true);
   const inv = g.matrixWorld.clone().invert(),
     mp = new Map(),
@@ -25,7 +26,10 @@ export function fondi(g) {
     const P0 = new Float32Array(nv * 3),
       N0 = new Float32Array(nv * 3),
       U0 = new Float32Array(nv * 2),
-      I0 = new Uint32Array(ni);
+      I0 = new Uint32Array(ni),
+      ossa = pesa && new Uint16Array(nv * 4),
+      pesi = pesa && new Float32Array(nv * 4),
+      punto = new THREE.Vector3();
     let v = 0,
       q = 0;
     l.forEach((o) => {
@@ -35,14 +39,32 @@ export function fondi(g) {
       P0.set(G.attributes.position.array, v * 3);
       N0.set(G.attributes.normal.array, v * 3);
       U0.set(G.attributes.uv.array, v * 2);
+      if (pesa)
+        for (let i = 0; i < G.attributes.position.count; i++) {
+          punto.fromBufferAttribute(G.attributes.position, i);
+          pesa(o, punto, G.attributes.uv.getY(i)).forEach(([osso, peso], j) => {
+            ossa[(v + i) * 4 + j] = osso;
+            pesi[(v + i) * 4 + j] = peso;
+          });
+        }
       const x = G.index.array;
-      for (let i = 0; i < x.length; i++) I0[q++] = x[i] + v;
+      /* un pezzo specchiato ha i triangoli al rovescio */
+      const specchiato = mm.determinant() < 0;
+      for (let i = 0; i < x.length; i += 3) {
+        I0[q++] = x[i] + v;
+        I0[q++] = x[i + (specchiato ? 2 : 1)] + v;
+        I0[q++] = x[i + (specchiato ? 1 : 2)] + v;
+      }
       v += G.attributes.position.count;
     });
     const G = new THREE.BufferGeometry();
     G.setAttribute('position', new THREE.BufferAttribute(P0, 3));
     G.setAttribute('normal', new THREE.BufferAttribute(N0, 3));
     G.setAttribute('uv', new THREE.BufferAttribute(U0, 2));
+    if (pesa) {
+      G.setAttribute('skinIndex', new THREE.BufferAttribute(ossa, 4));
+      G.setAttribute('skinWeight', new THREE.BufferAttribute(pesi, 4));
+    }
     G.setIndex(new THREE.BufferAttribute(I0, 1));
     const e = new THREE.Mesh(G, m);
     e.castShadow = c;

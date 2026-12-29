@@ -1,16 +1,19 @@
 /* Mobili e oggetti */
 
+import { apparecchia } from '../arredi/apparecchiatura.js';
 import { crisantemi } from '../arredi/fiori.js';
 import { ALTEZZA } from '../arredi/misure.js';
 import { TAPPETO_BLU } from '../arredi/tappeto.js';
+import { texturePiano } from '../arredi/tavolo.js';
 import { effetti } from '../audio/effetti.js';
 import { giocatore } from '../gioco/giocatore.js';
-import { cilindro, gruppo, scatola } from '../grafica/forme.js';
+import { sussulta } from '../gioco/spavento.js';
+import { gruppo } from '../grafica/forme.js';
 import { luceFinestra } from '../grafica/luci.js';
-import { cambiaTexture, materiale, NERO } from '../grafica/materiali.js';
+import { cambiaTexture, NERO } from '../grafica/materiali.js';
 import { aggiornaOmbre, camera } from '../grafica/renderer.js';
 import { diretta } from '../grafica/riprese.js';
-import { dipingi } from '../grafica/texture.js';
+import { condiviso, dipingi } from '../grafica/texture.js';
 import { THREE } from '../grafica/three.js';
 import { caso, PI } from '../nucleo/matematica.js';
 
@@ -62,15 +65,7 @@ export const ANOMALIE_OGGETTI = [
     nome: 'La tavola era apparecchiata per due',
     intensa: true,
     applica(stanza) {
-      const w = materiale(0xd9d2bf, 0.35),
-        g = gruppo(stanza.tavolo, 0, 0.765, 0);
-      for (const s of [-1, 1]) {
-        cilindro(g, 0.135, 0.09, 0.018, 0, 0.01, s * 0.34, w, 30);
-        cilindro(g, 0.09, 0.09, 0.004, 0, 0.021, s * 0.34, materiale(0x3a1d14, 0.4), 24);
-        for (const x of [-0.19, 0.19])
-          scatola(g, 0.014, 0.006, 0.17, x, 0.004, s * 0.34, materiale(0xb8b8b4, 0.3, { metalness: 0.7 }));
-        cilindro(g, 0.034, 0.028, 0.1, s * 0.24, 0.05, s * 0.2, materiale(0x5b1416, 0.2), 16);
-      }
+      apparecchia(gruppo(stanza.tavolo, 0, 0.7635, 0));
     },
   },
   {
@@ -111,7 +106,7 @@ export const ANOMALIE_OGGETTI = [
       luceFinestra.position.set(-2.1, 1.1, -3.1);
       luceFinestra.color.set(0xa9c4d8);
       luceFinestra.intensity = 0.5;
-      const h = diretta(stanza, stanza.schermo, 208, 168, 0xb4d0c4, 1);
+      const h = diretta(stanza, stanza.schermo, 208, 168, 0xb4d0c4, { inCompagnia: true });
       h.camera.position.set(2.7, 2.55, -4.2);
       h.inquadra = () => h.camera.lookAt(giocatore.x * 0.7, 1.1, giocatore.z * 0.75);
     },
@@ -141,13 +136,16 @@ export const ANOMALIE_OGGETTI = [
     nome: 'Il telefono squillava',
     applica(stanza) {
       let t = 1.5,
-        k = 0;
+        k = 0,
+        risposto = false;
       stanza.animazioni.push((dt) => {
         t -= dt;
         if (t < 0) {
           t = 3.4;
           k = 0.9;
           effetti.squillo();
+          if (!risposto) sussulta(0.35);
+          risposto = true;
         }
         k = Math.max(0, k - dt);
         stanza.cornetta.position.y = 0.135 + (k ? Math.abs(Math.sin(k * 40)) * 0.012 : 0);
@@ -178,6 +176,47 @@ export const ANOMALIE_OGGETTI = [
     applica(stanza) {
       stanza.fiori.visible = false;
       stanza.fiori = crisantemi(stanza.tavolo, true);
+    },
+  },
+  {
+    numero: 54,
+    id: 'cornetta-staccata',
+    nome: 'La cornetta era staccata e qualcuno respirava',
+    intensa: true,
+    applica(stanza) {
+      stanza.cornetta.position.set(0.02, 0.035, 0.14);
+      stanza.cornetta.rotation.set(1.45, 0.5, 0);
+      let attesa = 1.2;
+      let dentro = false;
+      stanza.animazioni.push((dt) => {
+        attesa -= dt;
+        if (attesa > 0) return;
+        attesa = 2.3;
+        dentro = !dentro;
+        effetti.respiroAlTelefono(dentro, Math.hypot(giocatore.x - 2.76, giocatore.z - 2.6));
+      });
+    },
+  },
+  {
+    numero: 55,
+    id: 'tavolo-vattene',
+    nome: 'Sul tavolo era inciso «vattene»',
+    applica(stanza) {
+      stanza.piano.material = condiviso(
+        'piano-vattene',
+        () => new THREE.MeshStandardMaterial({ map: texturePiano('vattene'), roughness: 0.24 }),
+      );
+    },
+  },
+  {
+    numero: 56,
+    id: 'valigia-alla-porta',
+    nome: 'La valigia era pronta accanto alla porta',
+    applica(stanza) {
+      stanza.gruppo.add(stanza.valigia);
+      stanza.valigia.position.set(0.92, 0.19, -4.2);
+      stanza.valigia.rotation.set(-PI / 2, 0, 0.0);
+      stanza.solidi.valigia = [0.6, 1.24, -4.5, -4.05];
     },
   },
 ];

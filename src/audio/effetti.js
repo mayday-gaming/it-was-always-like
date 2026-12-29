@@ -18,6 +18,12 @@ export const effetti = {
   respiro: (o) => {
     if (contesto) ventata(o ? 700 : 420, o ? 300 : 800, 1.9, 0.3, 0);
   },
+  /** Si sente appena da lontano, vicino diventa insopportabile. */
+  respiroAlTelefono: (dentro, distanza) => {
+    if (!contesto) return;
+    const volume = 0.6 / (0.6 + distanza);
+    ventata(dentro ? 900 : 1500, dentro ? 1700 : 600, 1.7, 0.34 * volume, 0.4);
+  },
   battito: (v) => {
     tono(52, 0.2, 0.42 * v, 'sine', 38);
     tono(47, 0.24, 0.3 * v, 'sine', 34, 0.23);
@@ -56,6 +62,26 @@ export const effetti = {
       soffio(230, 0.12, 0.9, 'lowpass', 1, i * 0.23, { rev: 0.4 });
       tono(95, 0.1, 0.3, 'sine', 0, i * 0.23);
     }
+  },
+  /** Il colpo che accompagna una faccia che cambia: botta, archi stonati e un grido che si spezza. */
+  spavento: () => {
+    if (!contesto) return;
+    tono(74, 1.5, 0.5, 'sine', 24, 0, { rev: 0.7 });
+    soffio(3200, 0.5, 0.34, 'bandpass', 0.7, 0, { rev: 0.5 }, 500);
+    soffio(180, 0.3, 0.45);
+    [1245, 1319, 1405, 1489, 1760].forEach((f, i) =>
+      tono(f, 1.1 + i * 0.12, 0.1, 'sawtooth', f * (i % 2 ? 1.06 : 0.93), i * 0.008, { rev: 0.8, pan: (i - 2) * 0.35 }),
+    );
+    for (const [f, volume] of [
+      [620, 0.16],
+      [655, 0.13],
+    ])
+      tono(f, 0.75, volume, 'sawtooth', f * 0.55, 0.05, { rev: 0.9 });
+    rigonfia([daMidi(37), daMidi(38), daMidi(43.5)], 0.02, 3.4, 0.09, 'sawtooth', { rev: 0.9 });
+  },
+  /** Il fiato che si ferma in gola. */
+  sussulto: (forza) => {
+    if (contesto) ventata(700, 2600, 0.34, 0.12 + 0.3 * forza, 0);
   },
   errore: () => {
     [36, 37, 42, 43].forEach((m, i) => pianoforte(daMidi(m), 0.17, i * 0.012));
