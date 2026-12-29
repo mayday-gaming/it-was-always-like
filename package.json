@@ -1,7 +1,12 @@
 {
   "name": "it-was-always-like-this",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "First-person psychological horror in one repeating room",
+  "author": "Luca Maggio (https://github.com/its-me-mayday)",
+  "license": "SEE LICENSE IN README.md",
+  "repository": "github:mayday-gaming/it-was-always-like",
+  "homepage": "https://mayday-gaming.github.io/it-was-always-like/",
   "type": "module",
   "engines": {
     "node": ">=20"

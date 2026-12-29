@@ -83,3 +83,12 @@ This is a static site with no server and no secrets, so half of the [twelve fact
 | Build, release, run | No build: what is committed is what runs. CI runs `npm run verifica` on every push |
 | Port binding, disposability | The dev server binds its own port and stops cleanly on SIGTERM |
 | Dev/prod parity | Same files, same modules, same CDN in both |
+
+## License
+
+By [Luca Maggio](AUTHORS.md). What changed in each version is in the [changelog](CHANGELOG.md).
+
+- **Code:** [MIT](LICENSE). Use it freely, also commercially, keeping the copyright notice.
+- **Story, texts, characters and look of the room:** [CC BY-NC 4.0](LICENSE-CONTENT.md). Share and adapt them with credit, not for commercial use.
+
+[Three.js](https://threejs.org) (MIT) and the Google Fonts are loaded from their own servers and keep their own licenses.
