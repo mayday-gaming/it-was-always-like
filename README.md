@@ -1,19 +1,14 @@
 <div align="center">
 
-<a href="https://mayday-gaming.github.io/it-was-always-like/"><img src="docs/cover.jpg" alt="The room: green damask wallpaper, a red rug, an orange lamp and a portrait of a woman. Title: It was always like this" width="100%"></a>
+<a href="https://mayday-gaming.github.io/it-was-always-like/"><img src="docs/cover.jpg" alt="The room: green damask wallpaper, a red rug, an orange lamp and a portrait of a woman. Title: It was always like this" width="860"></a>
 
 # It Was Always Like This
 
 **The same room, again and again. Something may have changed. Are you sure?**
 
-[![Play](https://img.shields.io/badge/▶_play-in_the_browser-8c3427?style=for-the-badge)](https://mayday-gaming.github.io/it-was-always-like/)
+[![Play in your browser](https://img.shields.io/badge/▶_play-in_your_browser-8c3427?style=for-the-badge)](https://mayday-gaming.github.io/it-was-always-like/)
 
-[![Verifica](https://github.com/mayday-gaming/it-was-always-like/actions/workflows/verifica.yml/badge.svg)](https://github.com/mayday-gaming/it-was-always-like/actions/workflows/verifica.yml)
-![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-b9a67c)
-![Three.js r128](https://img.shields.io/badge/three.js-r128-2f4d32)
-![No image, model or audio files](https://img.shields.io/badge/image,_model,_audio_files-0-2f4d32)
-[![Code: MIT](https://img.shields.io/badge/code-MIT-34476e)](LICENSE)
-[![Story: CC BY-NC 4.0](https://img.shields.io/badge/story-CC_BY--NC_4.0-34476e)](LICENSE-CONTENT.md)
+![version: 1.0.0](https://img.shields.io/badge/version-1.0.0-3f8f88) ![platform: phone + desktop](https://img.shields.io/badge/platform-phone_+_desktop-555) ![languages: IT | EN](https://img.shields.io/badge/languages-IT_|_EN-555) ![three.js: r128](https://img.shields.io/badge/three.js-r128-555) [![licence: MIT](https://img.shields.io/badge/licence-MIT-34476e)](LICENSE)
 
 </div>
 
@@ -351,3 +346,11 @@ By [Luca Maggio](AUTHORS.md). What changed in each version is in the [changelog]
 - **Story, texts, characters and look of the room:** [CC BY-NC 4.0](LICENSE-CONTENT.md). Share and adapt them with credit, not for commercial use.
 
 [Three.js](https://threejs.org) (MIT) and the Google Fonts are loaded from their own servers and keep their own licenses.
+
+---
+
+<div align="center">
+
+<sub>Part of <a href="https://mayday-gaming.github.io/"><b>Mayday Gaming</b></a>, hand-made games that run in the browser · made by <a href="https://github.com/its-me-mayday">Luca Maggio</a></sub>
+
+</div>
